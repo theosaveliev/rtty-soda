@@ -5,7 +5,6 @@ from .concrete import (
     Base32Encoder,
     Base36Encoder,
     Base64Encoder,
-    Base94Encoder,
     decode_bytes,
     encode_str,
 )
@@ -21,7 +20,6 @@ __all__ = [
     "Base32Encoder",
     "Base36Encoder",
     "Base64Encoder",
-    "Base94Encoder",
     "Encoder",
     "EncoderBase",
     "decode_bytes",
@@ -37,6 +35,5 @@ ENCODERS: dict[str, Encoder | None] = {
     "base32": Base32Encoder(),
     "base36": Base36Encoder(),
     "base64": Base64Encoder(),
-    "base94": Base94Encoder(),
     "binary": None,
 }

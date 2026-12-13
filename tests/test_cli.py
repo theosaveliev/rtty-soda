@@ -16,16 +16,7 @@ def test_genkey() -> None:
     runner = CliRunner()
     args = ["genkey", *FMT, "--encoding", "base64"]
 
-    encoders = [
-        "base10",
-        "base26",
-        "base31",
-        "base32",
-        "base36",
-        "base64",
-        "base94",
-        "binary",
-    ]
+    encoders = ["base10", "base26", "base31", "base32", "base36", "base64", "binary"]
 
     for enc in encoders:
         args[-1] = enc

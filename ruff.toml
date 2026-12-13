@@ -54,13 +54,14 @@ ignore = [
     "D213",
     "PLR0913",
     "PLR0917",
+    "PLR2004",
     "PTH123",
     "UP046",
     "UP047",
 ]
 
 [lint.per-file-ignores]
-"tests/**" = ["S101", "PLR2004"]
+"tests/**" = ["S101"]
 
 [lint.isort]
 split-on-trailing-comma = false

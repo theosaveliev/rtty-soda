@@ -22,7 +22,6 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
   - base32 (RFC 4648)
   - base36 (Latin with digits)
   - base64 (RFC 4648)
-  - base94 (ASCII printable)
   - binary (Raw bytes)
 
 
@@ -213,12 +212,6 @@ encrypted or decrypted using the same parameters as the following command:
 
 
 ## Alternative usage
-
-- Password source
-  ```
-  % echo "A line from a book or a poem" | soda kdf - -e base94 -p interactive
-  {{ 'echo "A line from a book or a poem" | soda kdf - -e base94 -p interactive' | shell | trim }}
-  ```
 
 - WireGuard keyer
   ```

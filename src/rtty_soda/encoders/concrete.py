@@ -12,7 +12,6 @@ __all__ = [
     "Base32Encoder",
     "Base36Encoder",
     "Base64Encoder",
-    "Base94Encoder",
     "decode_bytes",
     "encode_str",
 ]
@@ -60,7 +59,3 @@ class Base64Encoder(Encoder):
     @classmethod
     def decode(cls, data: str) -> bytes:
         return base64.b64decode(data)
-
-
-class Base94Encoder(EncoderBase, Encoder):
-    alphabet: ClassVar[str] = "".join([chr(i) for i in range(33, 127)])

@@ -22,7 +22,6 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
   - base32 (RFC 4648)
   - base36 (Latin with digits)
   - base64 (RFC 4648)
-  - base94 (ASCII printable)
   - binary (Raw bytes)
 
 
@@ -42,7 +41,7 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 #### Docker
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.7.6
+% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.7.7
 ```
 
 
@@ -84,10 +83,10 @@ are equivalent.
 
 ```
 % soda genkey | tee alice | soda pubkey - | tee alice_pub
-xOlp6HvEWqv8HcIg5cEY3q7dB9zgqGzuXwR06KNeFhY=
+6lMO5Tw1hgH12ikzTdk1ceeST0urMWE+FDlv61VSjGE=
 
 % soda genkey | tee bob | soda pubkey - | tee bob_pub
-xxJ50v1duP3f0ettKdLgTN4v6IQehrOwxC6RL2qfEjE=
+C52psoEp16lYSOfA8RPBBiIUtr6kDfJpKRuq4zwrmWo=
 
 % soda genkey -h
 Usage: soda genkey [OPTIONS]
@@ -117,7 +116,7 @@ The first telegraph key was invented by Alfred Vail, an associate of Samuel Mors
 (c) Wikipedia
 
 % soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
-LEMPR+q2jA+zeYdSb4KbROUjv2JUVJTrqCN7BUw1amZFepq4lTyJVYs3H3MPKEKrtlYp5gfgiBTvL2Wa
+aUicUy9GkWsRn08hWrSNHhyndlRSebkkTduUWxAZby3AEpNZvA+E7i0jYyg4V+C8pufcUi9L3WIx1P/2
 
 % soda encrypt-public -h
 Usage: soda encrypt-public [OPTIONS] PRIVATE_KEY_FILE PUBLIC_KEY_FILE
@@ -262,10 +261,10 @@ The rtty-soda supports various encodings:
 
 ```
 % soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
-2FDZ4 FWMBP E4LDH XIMH5 HA4VP 8W06J QKMOA SKWQ9 3K302 Z23SZ OPF98 Q4QA7 YHJJZ
-MO7RQ SG7W4 7GOQA JR1EY WHJR8 NBBVL UCEOE D68JC 7NHDB 9ZDYZ HUH69 R7E9N PRUUD
-9POVN PARJT 6APHL KMX9U Z6TIQ TCJF7 YJF7L W8FD9 ICS37 6GZWT 68CWK IWQL0 7GW9J
-LIE25 XBM80 DJ4DL 6I03E LH70Q 85KG4 918JG C2XAS 2CTLL U0KS1 3A7
+48U4O LCLJB KUCZH 7OV4V 6T8S7 Y6JID B2P5L OGUY3 OWM1C MYDZ4 4C6K3 AMWBP OI8UP
+ARJMY ZQFTM 3PG1C CL8LO PGNEV 88YAL C84I5 AQ5DS CCB9C P2I3T M1ENC B7UVP LWIO0
+29G1Q NON6Q 7DJ39 25687 V5G61 8MW7M LXQI7 NZBNM JODFC 1EP01 VEM9L SUWWF 7853O
+CSZ91 DWJHO XJ1SZ EN4QB WP4EQ ZKKAZ PNXMC F1PP4 VZ9EV CJUKY UGF
 ```
 
 
@@ -302,12 +301,6 @@ encrypted or decrypted using the same parameters as the following command:
 
 ## Alternative usage
 
-- Password source
-  ```
-  % echo "A line from a book or a poem" | soda kdf - -e base94 -p interactive
-  x\R9"~8Ujh^_uh:Ty<!t(ZNzK=5w^ukew~#-x!n
-  ```
-
 - WireGuard keyer
   ```
   % echo "A line from a book or a poem" | soda kdf - -p interactive -o privkey
@@ -338,9 +331,9 @@ encrypted or decrypted using the same parameters as the following command:
 - Google Authenticator keyer
   ```
   % soda genkey -e base32 | tee totp_key
-  YLCFUQRCNQRHYNRE4FM6WGE4LIJ3JV5PTWTL5F6G6J3MR5LYQIGA====
+  IFZ4GYNZ7CWP2JQBLDLAHRVJUPII4HGLW2HMFJCJ6EDP44FMEP7Q====
   % soda google-auth totp_key
-  105 052 (expires in 29s)
+  910 656 (expires in 5s)
   ```
 
 
@@ -349,13 +342,13 @@ encrypted or decrypted using the same parameters as the following command:
 https://asciinema.org/a/1272454
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.7.6
+% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.7.7
 
 % source ~/.soda/museum.env
 % soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
-ЗЧЕНГ ЮЮЛПУ ПФБЫИ ГТПША ЮЛЦЦЮ ШУФЗС ЩКУГО ЫСМКП ЩХЩЩЯ ЗЦБИВ МТ
+ЗЧОДЩ ЦАЫЩЬ ЧИБДЭ ЧОЦДР ГЙЮТД АМЬЮЕ НФРВФ ГТЗЫЧ МЦЙДЯ ПЦЧЫШ ШН
 % soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
-ВБЮЭЮ ЖУЖФЭ ЮОФГФ УРЫШР ДШЗЮИ ЧЖЯЦЕ ХЦМОЫ БЬОРХ ОЬКФЬ ХВФЫК ЕП
+ЗПАЗЛ РИДЧЧ ПДЛШН БЗЫИШ ЩЧИЬУ ЖБСУБ БПБХЖ ЮБЮАВ ЦМПШЦ БЦЫСН ШР
 
 % cat телеграмма
 Телетайп — стартстопный приёмно-передающий телеграфный аппарат с клавиатурой
@@ -366,14 +359,14 @@ https://asciinema.org/a/1272454
 (c) Wikipedia
 
 % soda e 173-закрытый 305-публичный телеграмма -v
-ВЫФБТ ХВЗТГ ЛРЦНЦ ХЦАУЬ ЫФЯЦХ ЯЧФРУ ТЩЧФЧ ДАДЕЯ НВРОЛ ТЛНШО ГЛДЭС
-ЖЭМГК ШНЮЛК ШКЭЮЩ ЗЙЛЛЛ ПЕУЮГ ФКЩГА ИЙЦЬМ ВГИНЛ ЮЖНРЧ БЮИБВ ЮЦЕЗШ
-ЯЭЙНЭ ЭЭЯПЖ ДУСШР ЗДЬЕК ГБОНР УШЕУЩ РЕШИЗ ГЮСЛР ААЙЧМ ЖСХПЫ БРЧЯЭ
-ЖВТМК ЕЙЩЭС ОВЧНШ ЦЯЦУН ЩФДФО ЖМКПА ЩЛЛЗР ЧЦБОР ЬРРЯБ ИВМПЗ ЯСУЧУ
-ЧДСЬШ БЩЙЕО ЦЕИГВ САШЧИ РТОШР ВИЖДЖ БЕДББ ЧЬШХЗ ЩЕКБХ ЭПОЭС ЩЛГГП
-ЭШУЙЭ ЙВЫАЩ МЦЭПМ ЖЦЯТФ ЬАЭАА ТВЬБП ДЫВЦЛ ШРИЭЦ ГХЖЫД БЕЫРШ ИФЫЭТ
-ГУФЦМ ЯГЙЖО УТЧЮЮ КЦЙДЬ ЕФСХЬ ЯХЙЭЦ ЫФМЩХ ЗРЕБЗ БЕЦГЙ ФСЛБР ЕВРХА
-НПЛЧШ ЬЧЗБЦ ФБУН
+ЕМИГА ЩЧВЬЙ САЦЦШ ИАЦЭЕ КЦГУЛ СЬЛБГ ТПСФБ РФАЧУ ЯЛЗПП СУШГО ЩУТТА
+КРГНЫ РПЧУЛ ОЖОАУ ЩЧЯЬД ЧЙЦЗГ ЮККЬЬ ХЩММЦ ХЙКОГ НРНРЕ ТФКЯЭ ЮФЭЩЩ
+УЕГТФ ТШХПЮ ИШЭРП ЮБДГЩ ШУЧРР РДИПР ДЛЯБМ СРШЖН ЖПИЩЛ ШМПЦН ДЖЧЫЛ
+ЩЫХЖЙ ОМЗУП БТИУЕ ЧШНДП ЮИКЭЬ ИУЛЖК МБШЖЮ ГГБДЧ ГБИШТ ЫИСЦЕ ПУЛЖЬ
+ББОЬД ВЛСЦЕ ЦЬЕЫЛ ТЭОФГ РЕАПВ ЗЫМВЩ ЦЭЧИХ БЧТКЛ ЧЯЕАШ ЖНОЙЖ ЕЮЫЕМ
+ШЧОМО ЭЮЕПР ЧТОЮБ ЯЙФЙИ НЭБИЯ ЮЦСЭУ ЮЗЬЗА ХЛКРХ ДЦЮПЗ МХЬЫШ ИОЩАО
+АОТТУ ЦЬЗЩЩ ОШЕШЬ АДШНГ ЦГЧЩТ ЛВСЧЛ ЮТЙСЦ ЗШХЫВ ЖЖПЗЩ ЧВЙЗЭ ЯЭЙЕУ
+РИЖХФ ЕШЮЧЫ ФЦЬЛ
 Plaintext: 302
 Ciphertext: 399
 Overhead: 1.321

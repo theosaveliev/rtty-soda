@@ -15,7 +15,7 @@ p ~= q * (q - 1) / 2^(96 + 1)
 p ~= q^2 / 2^97
 
 We target a collision probability <= 2^-32
-(the magic number was taken from https://doc.libsodium.org/key_derivation?utm_source=chatgpt.com#nonce-extension)
+(the magic number was taken from https://libsodium.gitbook.io/doc/key_derivation#nonce-extension)
 
 q^2 / 2^97 <= 2^-32
 q <= 2^32

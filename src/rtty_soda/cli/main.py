@@ -432,7 +432,6 @@ def encodings_cmd() -> None:
     base32 (RFC 4648)
     base36 (Latin with digits)
     base64 (RFC 4648)
-    base94 (ASCII printable)
     binary (Raw bytes)
 
     Use binary or base64 for files larger than 1 MiB.

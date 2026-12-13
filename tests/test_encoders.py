@@ -5,7 +5,6 @@ from rtty_soda.encoders import (
     Base32Encoder,
     Base36Encoder,
     Base64Encoder,
-    Base94Encoder,
 )
 
 
@@ -28,12 +27,9 @@ def test_encoders() -> None:
     assert Base64Encoder.encode(b"\x64") == "ZA=="
     assert Base64Encoder.decode("ZA==") == b"\x64"
 
-    assert Base94Encoder.encode(b"\x64") == "\"'"
-    assert Base94Encoder.decode("\"'") == b"\x64"
-
 
 def test_encoders_edge() -> None:
-    scope = (Base10Encoder, Base26Encoder, Base31Encoder, Base36Encoder, Base94Encoder)
+    scope = (Base10Encoder, Base26Encoder, Base31Encoder, Base36Encoder)
     for enc in scope:
         assert enc.encode(b"") == ""
         assert enc.decode("") == b""
