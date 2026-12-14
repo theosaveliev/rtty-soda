@@ -12,7 +12,7 @@ Memray tracks Python and native allocations. Use `--native` for this project: im
 uv run --with 'memray==1.21.0' -- memray run \
     --native \
     --output profile-memory.bin \
-    --module rtty_soda.cli.main \
+    -m rtty_soda.cli.main \
     encrypt-secret keyfile input.bin \
     --compression raw \
     --data-encoding binary \
