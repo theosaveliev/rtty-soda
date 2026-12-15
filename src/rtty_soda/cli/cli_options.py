@@ -144,9 +144,3 @@ class CliOptions:
         return click.option(
             "--output-file", "-o", type=CliTypes.OUT_PATH, help="Write output to file."
         )(function)
-
-    @staticmethod
-    def padding(function: FC) -> FC:
-        return click.option(
-            "--padding", default=0, show_default=True, envvar="SODA_PADDING"
-        )(function)

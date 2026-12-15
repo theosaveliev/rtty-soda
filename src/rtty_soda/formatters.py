@@ -1,44 +1,61 @@
-import itertools
-import math
-from typing import NamedTuple, Protocol
+from typing import NamedTuple
 
-__all__ = ["FixedFormatter", "FormattedText", "Formatter"]
+__all__ = ["FixedFormatter", "FixedBytes"]
 
 
-class FormattedText(NamedTuple):
-    text: str
+class FixedBytes(NamedTuple):
+    data: bytes | bytearray
+    length: int
     groups: int
 
 
-class Formatter(Protocol):
-    def format(self, text: str) -> FormattedText: ...
+class FixedFormatter:
+    def __init__(self, group_len: int, line_len: int) -> None:
+        if not (0 < group_len < line_len):
+            raise ValueError(f"Cannot split {line_len} in {group_len} groups")
 
-
-class FixedFormatter(Formatter):
-    def __init__(self, group_len: int, line_len: int, pad_count: int) -> None:
         self.group_len = group_len
         self.line_len = line_len
-        self.pad_count = pad_count
 
-    def format(self, text: str) -> FormattedText:
-        groups = 1
+    def format(self, data: bytes, bytes_per_symbol: int) -> FixedBytes:
+        length, remainder = divmod(len(data), bytes_per_symbol)
 
-        if 0 < self.group_len < self.line_len:
-            text, groups = self.split_groups(text)
+        if remainder:
+            raise ValueError("Data ends in an incomplete symbol")
 
-        if self.pad_count > 0:
-            text = self.pad_newlines(text)
+        group_count = (length + self.group_len - 1) // self.group_len
 
-        return FormattedText(text, groups)
+        if group_count < 2:
+            return FixedBytes(data, length, group_count)
 
-    def split_groups(self, data: str) -> FormattedText:
-        step = self.group_len
-        gpl = self.line_len // (step + 1)
-        groups = (data[i : i + step] for i in range(0, len(data), step))
-        groups_len = math.ceil(len(data) / step)
-        lines = (" ".join(ln) for ln in itertools.batched(groups, gpl, strict=False))
-        return FormattedText("\n".join(lines), groups_len)
+        group_size = self.group_len * bytes_per_symbol
+        groups_per_line = (self.line_len + 1) // (self.group_len + 1)
 
-    def pad_newlines(self, text: str) -> str:
-        padding = "\n" * self.pad_count
-        return padding + text.strip() + "\n" + padding
+        formatted = self.split_groups(data, group_size, group_count, groups_per_line)
+        return FixedBytes(formatted, length, group_count)
+
+    @staticmethod
+    def split_groups(
+        data: bytes, group_size: int, group_count: int, groups_per_line: int
+    ) -> bytearray:
+        newline = ord("\n")
+        space = ord(" ")
+
+        source = memoryview(data)
+        dest = bytearray(len(data) + group_count - 1)
+
+        si = 0
+        di = 0
+
+        for i in range(group_count):
+            if i:
+                dest[di] = newline if i % groups_per_line == 0 else space
+                di += 1
+
+            size = min(group_size, len(data) - si)
+            dest[di : di + size] = source[si : si + size]
+
+            si += size
+            di += size
+
+        return dest

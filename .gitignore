@@ -12,9 +12,3 @@ __pycache__
 
 .idea
 .vscode
-
-# Profiling artifacts
-profile-memory.bin
-profile-memory.html
-profile-cpu.prof
-profile-cpu.svg

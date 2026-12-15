@@ -10,7 +10,6 @@ def genkey_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None: ...
 def pubkey_cmd(
@@ -20,7 +19,6 @@ def pubkey_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None: ...
 def kdf_cmd(
@@ -31,7 +29,6 @@ def kdf_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None: ...
 def encrypt_public_cmd(
@@ -46,7 +43,6 @@ def encrypt_public_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     short_nonce: bool,
     verbose: bool,
 ) -> None: ...
@@ -61,7 +57,6 @@ def encrypt_secret_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     short_nonce: bool,
     verbose: bool,
 ) -> None: ...
@@ -75,7 +70,6 @@ def encrypt_password_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     short_nonce: bool,
     verbose: bool,
 ) -> None: ...
@@ -119,7 +113,6 @@ def encode_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None: ...
 def google_auth_cmd(key_file: Path) -> None: ...

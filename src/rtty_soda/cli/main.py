@@ -31,7 +31,6 @@ def cli() -> None:
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.padding
 @CliOptions.verbose
 def genkey_cmd(
     key_passphrase: str | None,
@@ -39,11 +38,10 @@ def genkey_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None:
     """Generate private/secret key."""
-    formatter = FixedFormatter(group_len, line_len, padding)
+    formatter = FixedFormatter(group_len, line_len)
     writer = CliWriter(output_file)
     service = KeyService(encoding, formatter, writer, verbose)
     service.genkey(passphrase=key_passphrase)
@@ -56,7 +54,6 @@ def genkey_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.padding
 @CliOptions.verbose
 def pubkey_cmd(
     private_key_file: Path,
@@ -65,11 +62,10 @@ def pubkey_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None:
     """Get public key."""
-    formatter = FixedFormatter(group_len, line_len, padding)
+    formatter = FixedFormatter(group_len, line_len)
     writer = CliWriter(output_file)
     service = KeyService(encoding, formatter, writer, verbose)
     private_key = CliReader(private_key_file)
@@ -84,7 +80,6 @@ def pubkey_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.padding
 @CliOptions.verbose
 def kdf_cmd(
     password_file: Path,
@@ -94,11 +89,10 @@ def kdf_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None:
     """Key derivation function."""
-    formatter = FixedFormatter(group_len, line_len, padding)
+    formatter = FixedFormatter(group_len, line_len)
     writer = CliWriter(output_file)
     service = KeyService(encoding, formatter, writer, verbose)
     password = CliReader(password_file)
@@ -117,7 +111,6 @@ def kdf_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.padding
 @CliOptions.short_nonce
 @CliOptions.verbose
 def encrypt_public_cmd(
@@ -132,12 +125,11 @@ def encrypt_public_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     short_nonce: bool,
     verbose: bool,
 ) -> None:
     """Encrypt message (public)."""
-    formatter = FixedFormatter(group_len, line_len, padding)
+    formatter = FixedFormatter(group_len, line_len)
     writer = CliWriter(output_file)
     service = EncryptionService(
         text_mode=text,
@@ -171,7 +163,6 @@ def encrypt_public_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.padding
 @CliOptions.short_nonce
 @CliOptions.verbose
 def encrypt_secret_cmd(
@@ -185,12 +176,11 @@ def encrypt_secret_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     short_nonce: bool,
     verbose: bool,
 ) -> None:
     """Encrypt message (secret)."""
-    formatter = FixedFormatter(group_len, line_len, padding)
+    formatter = FixedFormatter(group_len, line_len)
     writer = CliWriter(output_file)
     service = EncryptionService(
         text_mode=text,
@@ -217,7 +207,6 @@ def encrypt_secret_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.padding
 @CliOptions.short_nonce
 @CliOptions.verbose
 def encrypt_password_cmd(
@@ -230,12 +219,11 @@ def encrypt_password_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     short_nonce: bool,
     verbose: bool,
 ) -> None:
     """Encrypt message (password)."""
-    formatter = FixedFormatter(group_len, line_len, padding)
+    formatter = FixedFormatter(group_len, line_len)
     writer = CliWriter(output_file)
     service = EncryptionService(
         text_mode=text,
@@ -379,7 +367,6 @@ def decrypt_password_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.padding
 @CliOptions.verbose
 def encode_cmd(
     in_encoding: str,
@@ -388,7 +375,6 @@ def encode_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    padding: int,
     verbose: bool,
 ) -> None:
     """Encode file.
@@ -396,7 +382,7 @@ def encode_cmd(
     See `soda encodings` for available encodings.
     """
     writer = CliWriter(output_file)
-    formatter = FixedFormatter(group_len, line_len, padding)
+    formatter = FixedFormatter(group_len, line_len)
     service = EncodingService(
         in_encoding=in_encoding,
         out_encoding=out_encoding,

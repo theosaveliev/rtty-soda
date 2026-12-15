@@ -1,4 +1,3 @@
-import math
 import string
 from typing import ClassVar
 
@@ -6,30 +5,34 @@ from gmpy2 import mpz
 
 __all__ = ["EncoderBase"]
 
-GMP_ALPHA36 = string.digits + string.ascii_lowercase
-GMP_ALPHA62 = string.digits + string.ascii_uppercase + string.ascii_lowercase
-
 
 class EncoderBase:
     alphabet: ClassVar[str]
-    gmp_alphabet: ClassVar[str]
-    to_gmp_table: ClassVar[dict[int, int]]
-    from_gmp_table: ClassVar[dict[int, int]]
     base: ClassVar[int]
     zero: ClassVar[str]
+    to_gmp_table: ClassVar[dict[int, int]]
+    from_gmp_table: ClassVar[dict[int, int]]
 
     def __init_subclass__(cls, **kwargs: object) -> None:
         super().__init_subclass__(**kwargs)
         cls.base = len(cls.alphabet)
 
-        if cls.base < 2 or cls.base > len(GMP_ALPHA62):
+        if cls.base < 2 or cls.base > 62:
             raise ValueError("Base must be 2-62")
 
+        if len(set(cls.alphabet)) != cls.base:
+            raise ValueError("Duplicate symbols in alphabet")
+
         cls.zero = cls.alphabet[0]
-        digits = GMP_ALPHA36 if cls.base <= len(GMP_ALPHA36) else GMP_ALPHA62
-        cls.gmp_alphabet = digits[: cls.base]
-        cls.to_gmp_table = str.maketrans(cls.alphabet, cls.gmp_alphabet)
-        cls.from_gmp_table = str.maketrans(cls.gmp_alphabet, cls.alphabet)
+
+        if cls.base <= 36:
+            gmp_alpha = string.digits + string.ascii_lowercase
+        else:
+            gmp_alpha = string.digits + string.ascii_uppercase + string.ascii_lowercase
+
+        gmp_alpha = gmp_alpha[: cls.base]
+        cls.to_gmp_table = str.maketrans(cls.alphabet, gmp_alpha)
+        cls.from_gmp_table = str.maketrans(gmp_alpha, cls.alphabet)
 
     @classmethod
     def mpz_to_base(cls, number: mpz) -> str:
@@ -42,29 +45,32 @@ class EncoderBase:
         return mpz(native, cls.base)
 
     @classmethod
-    def encode(cls, data: bytes) -> str:
+    def encode_data(cls, data: bytes) -> bytes:
         if not data:
-            return ""
+            return b""
 
         count = len(data) - len(data.lstrip(b"\x00"))
         number = mpz.from_bytes(data, byteorder="big", signed=False)
 
         if number == 0:
-            return cls.zero * count
+            return cls.zero.encode("utf-8") * count
 
-        return cls.zero * count + cls.mpz_to_base(number)
+        encoded = cls.zero * count + cls.mpz_to_base(number)
+        return encoded.encode("utf-8")
 
     @classmethod
-    def decode(cls, data: str) -> bytes:
-        if not set(data).issubset(cls.alphabet):
+    def decode_data(cls, data: bytes) -> bytes:
+        data_str = data.decode("utf-8", errors="strict")
+
+        if not set(data_str).issubset(cls.alphabet):
             raise ValueError("Invalid character")
 
-        stripped = data.lstrip(cls.zero)
-        count = len(data) - len(stripped)
+        stripped = data_str.lstrip(cls.zero)
+        count = len(data_str) - len(stripped)
 
         if stripped:
             number = cls.base_to_mpz(stripped)
-            byte_len = math.ceil(number.bit_length() / 8)
+            byte_len = (number.bit_length() + 7) // 8
             decoded = number.to_bytes(byte_len, byteorder="big", signed=False)
         else:
             decoded = b""
