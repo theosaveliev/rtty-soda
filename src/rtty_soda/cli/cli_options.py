@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-import click
+from click import STRING, option
 
 from .cli_types import CliTypes
 
@@ -13,7 +13,7 @@ __all__ = ["CliOptions"]
 class CliOptions:
     @staticmethod
     def compression(function: FC) -> FC:
-        return click.option(
+        return option(
             "--compression",
             "-c",
             type=CliTypes.COMPRESSION,
@@ -26,7 +26,7 @@ class CliOptions:
 
     @staticmethod
     def data_encoding(function: FC) -> FC:
-        return click.option(
+        return option(
             "--data-encoding",
             "-e",
             type=CliTypes.ENCODING,
@@ -39,7 +39,7 @@ class CliOptions:
 
     @staticmethod
     def key_encoding(function: FC) -> FC:
-        return click.option(
+        return option(
             "--key-encoding",
             type=CliTypes.ENCODING,
             default="base64",
@@ -51,7 +51,7 @@ class CliOptions:
 
     @staticmethod
     def short_key_encoding(function: FC) -> FC:
-        return click.option(
+        return option(
             "--encoding",
             "-e",
             type=CliTypes.ENCODING,
@@ -64,17 +64,17 @@ class CliOptions:
 
     @staticmethod
     def key_passphrase(function: FC) -> FC:
-        return click.option(
+        return option(
             "--key-passphrase",
             "-s",
-            type=click.STRING,
+            type=STRING,
             envvar="SODA_KEY_PASSPHRASE",
             help="Private/secret key passphrase.",
         )(function)
 
     @staticmethod
     def kdf_profile(function: FC) -> FC:
-        return click.option(
+        return option(
             "--kdf-profile",
             "-p",
             type=CliTypes.KDF_PROFILE,
@@ -87,7 +87,7 @@ class CliOptions:
 
     @staticmethod
     def short_kdf_profile(function: FC) -> FC:
-        return click.option(
+        return option(
             "--profile",
             "-p",
             type=CliTypes.KDF_PROFILE,
@@ -100,7 +100,7 @@ class CliOptions:
 
     @staticmethod
     def verbose(function: FC) -> FC:
-        return click.option(
+        return option(
             "--verbose",
             "-v",
             is_flag=True,
@@ -110,7 +110,7 @@ class CliOptions:
 
     @staticmethod
     def text(function: FC) -> FC:
-        return click.option(
+        return option(
             "--text",
             "-t",
             is_flag=True,
@@ -120,7 +120,7 @@ class CliOptions:
 
     @staticmethod
     def short_nonce(function: FC) -> FC:
-        return click.option(
+        return option(
             "--short-nonce",
             is_flag=True,
             envvar="SODA_SHORT_NONCE",
@@ -129,18 +129,18 @@ class CliOptions:
 
     @staticmethod
     def group_len(function: FC) -> FC:
-        return click.option(
+        return option(
             "--group-len", "-g", default=0, show_default=True, envvar="SODA_GROUP_LEN"
         )(function)
 
     @staticmethod
     def line_len(function: FC) -> FC:
-        return click.option(
+        return option(
             "--line-len", default=80, show_default=True, envvar="SODA_LINE_LEN"
         )(function)
 
     @staticmethod
     def output_file(function: FC) -> FC:
-        return click.option(
+        return option(
             "--output-file", "-o", type=CliTypes.OUT_PATH, help="Write output to file."
         )(function)

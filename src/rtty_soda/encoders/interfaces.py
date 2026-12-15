@@ -1,6 +1,6 @@
-from typing import Protocol
+from typing import ClassVar, Protocol
 
-__all__ = ["PyNaClEncoder"]
+__all__ = ["Encoder", "PyNaClEncoder"]
 
 
 class PyNaClEncoder(Protocol):
@@ -11,3 +11,7 @@ class PyNaClEncoder(Protocol):
 
     @staticmethod
     def decode(data: bytes) -> bytes: ...
+
+
+class Encoder(PyNaClEncoder, Protocol):
+    bytes_per_symbol: ClassVar[int]

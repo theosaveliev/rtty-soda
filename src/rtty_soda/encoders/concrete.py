@@ -2,27 +2,10 @@ import base64
 import string
 from typing import ClassVar
 
-from .encoder import Encoder
 from .encoder_base import EncoderBase
+from .interfaces import Encoder
 
-__all__ = [
-    "Base10Encoder",
-    "Base26Encoder",
-    "Base31Encoder",
-    "Base32Encoder",
-    "Base36Encoder",
-    "Base64Encoder",
-    "decode_bytes",
-    "encode_str",
-]
-
-
-def encode_str(data: str) -> bytes:
-    return data.encode(encoding="utf-8", errors="strict")
-
-
-def decode_bytes(data: bytes) -> str:
-    return data.decode(encoding="utf-8", errors="strict")
+__all__ = ["ENCODERS"]
 
 
 class Base10Encoder(EncoderBase, Encoder):
@@ -99,3 +82,14 @@ class Base64Encoder(Encoder):
     @staticmethod
     def decode(data: bytes) -> bytes:
         return base64.b64decode(data)
+
+
+ENCODERS: dict[str, type[Encoder] | None] = {
+    "base10": Base10Encoder,
+    "base26": Base26Encoder,
+    "base31": Base31Encoder,
+    "base32": Base32Encoder,
+    "base36": Base36Encoder,
+    "base64": Base64Encoder,
+    "binary": None,
+}

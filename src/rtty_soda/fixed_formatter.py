@@ -1,6 +1,6 @@
 from typing import NamedTuple
 
-__all__ = ["FixedFormatter", "FixedBytes"]
+__all__ = ["FixedBytes", "FixedFormatter"]
 
 
 class FixedBytes(NamedTuple):

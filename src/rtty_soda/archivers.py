@@ -3,19 +3,7 @@ from compression import bz2, lzma, zlib, zstd
 
 import brotli
 
-__all__ = [
-    "Archiver",
-    "compress_brotli",
-    "compress_bz2",
-    "compress_lzma",
-    "compress_zlib",
-    "compress_zstd",
-    "decompress_brotli",
-    "decompress_bz2",
-    "decompress_lzma",
-    "decompress_zlib",
-    "decompress_zstd",
-]
+__all__ = ["ARCHIVERS", "UNARCHIVERS", "Archiver"]
 
 
 type Archiver = Callable[[bytes], bytes]
@@ -72,3 +60,23 @@ def decompress_bz2(data: bytes) -> bytes:
 
 def decompress_lzma(data: bytes) -> bytes:
     return lzma.decompress(data, format=lzma.FORMAT_ALONE)
+
+
+ARCHIVERS: dict[str, Archiver | None] = {
+    "brotli": compress_brotli,
+    "zstd": compress_zstd,
+    "zlib": compress_zlib,
+    "bz2": compress_bz2,
+    "lzma": compress_lzma,
+    "raw": None,
+}
+
+
+UNARCHIVERS: dict[str, Archiver | None] = {
+    "brotli": decompress_brotli,
+    "zstd": decompress_zstd,
+    "zlib": decompress_zlib,
+    "bz2": decompress_bz2,
+    "lzma": decompress_lzma,
+    "raw": None,
+}
