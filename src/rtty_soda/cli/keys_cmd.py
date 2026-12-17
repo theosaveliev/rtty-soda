@@ -28,7 +28,7 @@ def genkey_cmd(
     verbose: bool,
 ) -> None:
     """Generate private/secret key."""
-    formatter = FixedFormatter(group_len, line_len) if group_len > 0 else None
+    fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     writer = CliWriter(output_file)
     service = KeyService(encoding, formatter, writer, verbose)
     service.genkey(passphrase=key_passphrase)
@@ -52,7 +52,7 @@ def pubkey_cmd(
     verbose: bool,
 ) -> None:
     """Get public key."""
-    formatter = FixedFormatter(group_len, line_len) if group_len > 0 else None
+    fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     writer = CliWriter(output_file)
     service = KeyService(encoding, formatter, writer, verbose)
     private_key = CliReader(private_key_file)
@@ -79,7 +79,7 @@ def kdf_cmd(
     verbose: bool,
 ) -> None:
     """Key derivation function."""
-    formatter = FixedFormatter(group_len, line_len) if group_len > 0 else None
+    fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     writer = CliWriter(output_file)
     service = KeyService(encoding, formatter, writer, verbose)
     password = CliReader(password_file)

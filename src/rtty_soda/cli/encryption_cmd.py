@@ -49,7 +49,7 @@ def encrypt_public_cmd(
     verbose: bool,
 ) -> None:
     """Encrypt message (public)."""
-    formatter = FixedFormatter(group_len, line_len) if group_len > 0 else None
+    fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     writer = CliWriter(output_file)
     service = EncryptionService(
         text_mode=text,
@@ -100,7 +100,7 @@ def encrypt_secret_cmd(
     verbose: bool,
 ) -> None:
     """Encrypt message (secret)."""
-    formatter = FixedFormatter(group_len, line_len) if group_len > 0 else None
+    fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     writer = CliWriter(output_file)
     service = EncryptionService(
         text_mode=text,
@@ -143,7 +143,7 @@ def encrypt_password_cmd(
     verbose: bool,
 ) -> None:
     """Encrypt message (password)."""
-    formatter = FixedFormatter(group_len, line_len) if group_len > 0 else None
+    fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     writer = CliWriter(output_file)
     service = EncryptionService(
         text_mode=text,

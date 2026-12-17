@@ -33,7 +33,7 @@ def encode_cmd(
 
     See `soda encodings` for available encodings.
     """
-    formatter = FixedFormatter(group_len, line_len) if group_len > 0 else None
+    fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     writer = CliWriter(output_file)
     service = EncodingService(
         in_encoding=in_encoding,
