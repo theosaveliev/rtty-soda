@@ -9,12 +9,12 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 - Secret key encryption (XSalsa20-Poly1305)
 - Key derivation (Argon2id-Blake2b)
 - Text compression:
-  - brotli (Brotli, best ratio, default)
-  - zstd (Zstandard, fast, good ratio)
-  - zlib (Deflate, used by gzip)
-  - bz2 (Bzip2, used in tar.bz2)
-  - lzma (LZMA, good ratio on large data)
-  - raw (No compression, improves security)
+  - brotli (Brotli)
+  - zstd (Zstandard)
+  - zlib (Deflate)
+  - bz2 (Bzip2)
+  - lzma (LZMA)
+  - raw (No compression)
 - Custom encodings:
   - base10 (Decimal)
   - base26 (Latin)
@@ -295,10 +295,3 @@ soda e docs/173-закрытый docs/305-публичный docs/телегра
 
 During the initial development (versions prior to 1.0.0),
 I can break backwards compatibility.
-
-
-## Releases
-
-This project follows a rolling release cycle.
-Each version bump represents where I completed a full test cycle.
-When testing passes successfully, I commit and release - so every release is a verified stable point.

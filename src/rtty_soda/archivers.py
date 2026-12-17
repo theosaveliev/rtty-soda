@@ -71,6 +71,7 @@ ARCHIVERS: dict[str, Archiver | None] = {
     "raw": None,
 }
 
+
 UNARCHIVERS: dict[str, Archiver | None] = {
     "brotli": decompress_brotli,
     "zstd": decompress_zstd,

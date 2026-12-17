@@ -1,39 +1,5 @@
-from .concrete import (
-    Base10Encoder,
-    Base26Encoder,
-    Base31Encoder,
-    Base32Encoder,
-    Base36Encoder,
-    Base64Encoder,
-    decode_bytes,
-    encode_str,
-)
-from .encoder import Encoder
-from .encoder_base import EncoderBase
+from .concrete import ENCODERS
+from .interfaces import Encoder, PyNaClEncoder
 from .scsu import scsu_decode, scsu_encode
 
-__all__ = [
-    "ENCODERS",
-    "Base10Encoder",
-    "Base26Encoder",
-    "Base31Encoder",
-    "Base32Encoder",
-    "Base36Encoder",
-    "Base64Encoder",
-    "Encoder",
-    "EncoderBase",
-    "decode_bytes",
-    "encode_str",
-    "scsu_decode",
-    "scsu_encode",
-]
-
-ENCODERS: dict[str, Encoder | None] = {
-    "base10": Base10Encoder(),
-    "base26": Base26Encoder(),
-    "base31": Base31Encoder(),
-    "base32": Base32Encoder(),
-    "base36": Base36Encoder(),
-    "base64": Base64Encoder(),
-    "binary": None,
-}
+__all__ = ["ENCODERS", "Encoder", "PyNaClEncoder", "scsu_decode", "scsu_encode"]

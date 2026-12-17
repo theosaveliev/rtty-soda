@@ -8,7 +8,7 @@ from rtty_soda.cli import cli
 if TYPE_CHECKING:
     from pathlib import Path
 
-FMT = ("--group-len", "0", "--line-len", "0", "--padding", "0")
+FMT = ("--group-len", "0", "--line-len", "0")
 ENC = ("--key-encoding", "base64", "--data-encoding", "base64", "--compression", "raw")
 
 
