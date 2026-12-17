@@ -84,12 +84,12 @@ class Base64Encoder(Encoder):
         return base64.b64decode(data)
 
 
-ENCODERS: dict[str, type[Encoder] | None] = {
-    "base10": Base10Encoder,
-    "base26": Base26Encoder,
-    "base31": Base31Encoder,
-    "base32": Base32Encoder,
-    "base36": Base36Encoder,
-    "base64": Base64Encoder,
+ENCODERS: dict[str, Encoder | None] = {
+    "base10": Base10Encoder(),
+    "base26": Base26Encoder(),
+    "base31": Base31Encoder(),
+    "base32": Base32Encoder(),
+    "base36": Base36Encoder(),
+    "base64": Base64Encoder(),
     "binary": None,
 }

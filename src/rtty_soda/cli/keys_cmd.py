@@ -1,13 +1,19 @@
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from click import argument, command
 
+from rtty_soda.encoded_io import read_encoded, write_encoded
+from rtty_soda.encoders import ENCODERS
 from rtty_soda.fixed_formatter import FixedFormatter
+from rtty_soda.keys import derive_protected, genkey, pubkey
 
 from .cli_options import CliOptions
 from .cli_reader import CliReader
 from .cli_types import CliTypes
 from .cli_writer import CliWriter
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 __all__ = ["genkey_cmd", "kdf_cmd", "pubkey_cmd"]
 
@@ -28,10 +34,10 @@ def genkey_cmd(
     verbose: bool,
 ) -> None:
     """Generate private/secret key."""
+    key = genkey(key_passphrase)
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
-    writer = CliWriter(output_file)
-    service = KeyService(encoding, formatter, writer, verbose)
-    service.genkey(passphrase=key_passphrase)
+    dest = CliWriter(output_file)
+    write_encoded(key, dest, ENCODERS[encoding], fixed, verbose)
 
 
 @command()
@@ -52,11 +58,12 @@ def pubkey_cmd(
     verbose: bool,
 ) -> None:
     """Get public key."""
+    source = CliReader(private_key_file)
+    private_key = read_encoded(source, ENCODERS[encoding])
+    public_key = pubkey(private_key, key_passphrase)
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
-    writer = CliWriter(output_file)
-    service = KeyService(encoding, formatter, writer, verbose)
-    private_key = CliReader(private_key_file)
-    service.pubkey(private_key=private_key, passphrase=key_passphrase)
+    dest = CliWriter(output_file)
+    write_encoded(public_key, dest, ENCODERS[encoding], fixed, verbose)
 
 
 @command()
@@ -79,8 +86,8 @@ def kdf_cmd(
     verbose: bool,
 ) -> None:
     """Key derivation function."""
+    password = CliReader(password_file).read_str()
+    key = derive_protected(password, profile, key_passphrase)
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
-    writer = CliWriter(output_file)
-    service = KeyService(encoding, formatter, writer, verbose)
-    password = CliReader(password_file)
-    service.kdf(password=password, kdf_profile=profile, passphrase=key_passphrase)
+    dest = CliWriter(output_file)
+    write_encoded(key, dest, ENCODERS[encoding], fixed, verbose)
