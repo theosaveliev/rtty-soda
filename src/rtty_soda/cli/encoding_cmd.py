@@ -1,13 +1,18 @@
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from click import argument, command
 
+from rtty_soda.encoded_io import read_encoded, write_encoded
+from rtty_soda.encoders import ENCODERS
 from rtty_soda.fixed_formatter import FixedFormatter
 
 from .cli_options import CliOptions
 from .cli_reader import CliReader
 from .cli_types import CliTypes
 from .cli_writer import CliWriter
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 __all__ = ["encode_cmd"]
 
@@ -33,14 +38,8 @@ def encode_cmd(
 
     See `soda encodings` for available encodings.
     """
+    source = CliReader(file)
+    data = read_encoded(source, ENCODERS[in_encoding])
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
-    writer = CliWriter(output_file)
-    service = EncodingService(
-        in_encoding=in_encoding,
-        out_encoding=out_encoding,
-        formatter=formatter,
-        writer=writer,
-        verbose=verbose,
-    )
-    data = CliReader(file)
-    service.encode(data)
+    dest = CliWriter(output_file)
+    write_encoded(data, dest, ENCODERS[out_encoding], fixed, verbose)

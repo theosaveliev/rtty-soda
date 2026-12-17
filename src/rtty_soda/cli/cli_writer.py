@@ -25,7 +25,7 @@ class CliWriter(Writer):
 
     def write_bytes(self, data: bytes | bytearray) -> None:
         if self.target is None or self.target.stem == "-":
-            click.echo(data)
+            click.echo(data, nl=False)
         else:
             if self.target.exists():
                 click.confirm(
