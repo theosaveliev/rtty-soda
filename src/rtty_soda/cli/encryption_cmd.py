@@ -1,13 +1,29 @@
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from click import argument, command
 
+from rtty_soda.archivers import ARCHIVERS, UNARCHIVERS
+from rtty_soda.cryptography.kdf import KDF_PROFILES
+from rtty_soda.encoded_io import read_encoded, write_encoded
+from rtty_soda.encoders import ENCODERS
+from rtty_soda.encryption import (
+    decrypt_password,
+    decrypt_public,
+    decrypt_secret,
+    encrypt_password,
+    encrypt_public,
+    encrypt_secret,
+)
 from rtty_soda.fixed_formatter import FixedFormatter
+from rtty_soda.message_codec import MessageCodec
 
 from .cli_options import CliOptions
 from .cli_reader import CliReader
 from .cli_types import CliTypes
 from .cli_writer import CliWriter
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 __all__ = [
     "decrypt_password_cmd",
@@ -31,7 +47,6 @@ __all__ = [
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.short_nonce
 @CliOptions.verbose
 def encrypt_public_cmd(
     private_key_file: Path,
@@ -45,30 +60,28 @@ def encrypt_public_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    short_nonce: bool,
     verbose: bool,
 ) -> None:
     """Encrypt message (public)."""
+    private_source = CliReader(private_key_file)
+    private_key = read_encoded(private_source, ENCODERS[key_encoding])
+
+    public_source = CliReader(public_key_file)
+    public_key = read_encoded(public_source, ENCODERS[key_encoding])
+
+    source = CliReader(message_file)
+    message = source.read_str() if text else source.read_bytes()
+
+    codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
+    packed = codec.pack(message)
+
+    data = encrypt_public(private_key, public_key, packed.data, key_passphrase)
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
-    writer = CliWriter(output_file)
-    service = EncryptionService(
-        text_mode=text,
-        key_encoding=key_encoding,
-        data_encoding=data_encoding,
-        compression=compression,
-        formatter=formatter,
-        writer=writer,
-        short_nonce=short_nonce,
-        verbose=verbose,
-    )
-    private_key = CliReader(private_key_file)
-    public_key = CliReader(public_key_file)
-    message = CliReader(message_file)
-    service.encrypt_public(
-        private_key=private_key,
-        passphrase=key_passphrase,
-        public_key=public_key,
-        message=message,
+    dest = CliWriter(output_file)
+
+    write_encoded(
+        data, dest, ENCODERS[data_encoding], fixed, verbose, packed.plaintext_length
     )
 
 
@@ -83,7 +96,6 @@ def encrypt_public_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.short_nonce
 @CliOptions.verbose
 def encrypt_secret_cmd(
     key_file: Path,
@@ -96,25 +108,26 @@ def encrypt_secret_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    short_nonce: bool,
     verbose: bool,
 ) -> None:
     """Encrypt message (secret)."""
+    secret_source = CliReader(key_file)
+    secret_key = read_encoded(secret_source, ENCODERS[key_encoding])
+
+    source = CliReader(message_file)
+    message = source.read_str() if text else source.read_bytes()
+
+    codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
+    packed = codec.pack(message)
+
+    data = encrypt_secret(secret_key, packed.data, key_passphrase)
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
-    writer = CliWriter(output_file)
-    service = EncryptionService(
-        text_mode=text,
-        key_encoding=key_encoding,
-        data_encoding=data_encoding,
-        compression=compression,
-        formatter=formatter,
-        writer=writer,
-        short_nonce=short_nonce,
-        verbose=verbose,
+    dest = CliWriter(output_file)
+
+    write_encoded(
+        data, dest, ENCODERS[data_encoding], fixed, verbose, packed.plaintext_length
     )
-    key = CliReader(key_file)
-    message = CliReader(message_file)
-    service.encrypt_secret(key=key, passphrase=key_passphrase, message=message)
 
 
 @command(aliases=["ep"])
@@ -127,7 +140,6 @@ def encrypt_secret_cmd(
 @CliOptions.output_file
 @CliOptions.group_len
 @CliOptions.line_len
-@CliOptions.short_nonce
 @CliOptions.verbose
 def encrypt_password_cmd(
     password_file: Path,
@@ -139,25 +151,25 @@ def encrypt_password_cmd(
     output_file: Path | None,
     group_len: int,
     line_len: int,
-    short_nonce: bool,
     verbose: bool,
 ) -> None:
     """Encrypt message (password)."""
+    password = CliReader(password_file).read_str()
+
+    source = CliReader(message_file)
+    message = source.read_str() if text else source.read_bytes()
+
+    codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
+    packed = codec.pack(message)
+
+    data = encrypt_password(password, packed.data, KDF_PROFILES[kdf_profile])
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
-    writer = CliWriter(output_file)
-    service = EncryptionService(
-        text_mode=text,
-        key_encoding="binary",
-        data_encoding=data_encoding,
-        compression=compression,
-        formatter=formatter,
-        writer=writer,
-        short_nonce=short_nonce,
-        verbose=verbose,
+    dest = CliWriter(output_file)
+
+    write_encoded(
+        data, dest, ENCODERS[data_encoding], fixed, verbose, packed.plaintext_length
     )
-    pw = CliReader(password_file)
-    message = CliReader(message_file)
-    service.encrypt_password(password=pw, message=message, kdf_profile=kdf_profile)
 
 
 @command(aliases=["d"])
@@ -170,7 +182,6 @@ def encrypt_password_cmd(
 @CliOptions.data_encoding
 @CliOptions.compression
 @CliOptions.output_file
-@CliOptions.short_nonce
 def decrypt_public_cmd(
     private_key_file: Path,
     public_key_file: Path,
@@ -181,29 +192,28 @@ def decrypt_public_cmd(
     data_encoding: str,
     compression: str,
     output_file: Path | None,
-    short_nonce: bool,
 ) -> None:
     """Decrypt message (public)."""
-    writer = CliWriter(output_file)
-    service = EncryptionService(
-        text_mode=text,
-        key_encoding=key_encoding,
-        data_encoding=data_encoding,
-        compression=compression,
-        formatter=None,
-        writer=writer,
-        short_nonce=short_nonce,
-        verbose=False,
-    )
-    private_key = CliReader(private_key_file)
-    public_key = CliReader(public_key_file)
-    message = CliReader(message_file)
-    service.decrypt_public(
-        private_key=private_key,
-        passphrase=key_passphrase,
-        public_key=public_key,
-        message=message,
-    )
+    private_source = CliReader(private_key_file)
+    private_key = read_encoded(private_source, ENCODERS[key_encoding])
+
+    public_source = CliReader(public_key_file)
+    public_key = read_encoded(public_source, ENCODERS[key_encoding])
+
+    source = CliReader(message_file)
+    data = read_encoded(source, ENCODERS[data_encoding])
+
+    data = decrypt_public(private_key, public_key, data, key_passphrase)
+
+    codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
+    message = codec.unpack(data)
+
+    dest = CliWriter(output_file)
+
+    if isinstance(message, str):
+        dest.write_str(message)
+    else:
+        dest.write_bytes(message)
 
 
 @command(aliases=["ds"])
@@ -215,7 +225,6 @@ def decrypt_public_cmd(
 @CliOptions.data_encoding
 @CliOptions.compression
 @CliOptions.output_file
-@CliOptions.short_nonce
 def decrypt_secret_cmd(
     key_file: Path,
     message_file: Path,
@@ -225,23 +234,25 @@ def decrypt_secret_cmd(
     data_encoding: str,
     compression: str,
     output_file: Path | None,
-    short_nonce: bool,
 ) -> None:
     """Decrypt message (secret)."""
-    writer = CliWriter(output_file)
-    service = EncryptionService(
-        text_mode=text,
-        key_encoding=key_encoding,
-        data_encoding=data_encoding,
-        compression=compression,
-        formatter=None,
-        writer=writer,
-        short_nonce=short_nonce,
-        verbose=False,
-    )
-    key = CliReader(key_file)
-    message = CliReader(message_file)
-    service.decrypt_secret(key=key, passphrase=key_passphrase, message=message)
+    secret_source = CliReader(key_file)
+    secret_key = read_encoded(secret_source, ENCODERS[key_encoding])
+
+    source = CliReader(message_file)
+    data = read_encoded(source, ENCODERS[data_encoding])
+
+    data = decrypt_secret(secret_key, data, key_passphrase)
+
+    codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
+    message = codec.unpack(data)
+
+    dest = CliWriter(output_file)
+
+    if isinstance(message, str):
+        dest.write_str(message)
+    else:
+        dest.write_bytes(message)
 
 
 @command(aliases=["dp"])
@@ -252,7 +263,6 @@ def decrypt_secret_cmd(
 @CliOptions.data_encoding
 @CliOptions.compression
 @CliOptions.output_file
-@CliOptions.short_nonce
 def decrypt_password_cmd(
     password_file: Path,
     message_file: Path,
@@ -261,20 +271,21 @@ def decrypt_password_cmd(
     data_encoding: str,
     compression: str,
     output_file: Path | None,
-    short_nonce: bool,
 ) -> None:
     """Decrypt message (password)."""
-    writer = CliWriter(output_file)
-    service = EncryptionService(
-        text_mode=text,
-        key_encoding="binary",
-        data_encoding=data_encoding,
-        compression=compression,
-        formatter=None,
-        writer=writer,
-        short_nonce=short_nonce,
-        verbose=False,
-    )
-    pw = CliReader(password_file)
-    message = CliReader(message_file)
-    service.decrypt_password(password=pw, message=message, kdf_profile=kdf_profile)
+    password = CliReader(password_file).read_str()
+
+    source = CliReader(message_file)
+    data = read_encoded(source, ENCODERS[data_encoding])
+
+    data = decrypt_password(password, data, KDF_PROFILES[kdf_profile])
+
+    codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
+    message = codec.unpack(data)
+
+    dest = CliWriter(output_file)
+
+    if isinstance(message, str):
+        dest.write_str(message)
+    else:
+        dest.write_bytes(message)

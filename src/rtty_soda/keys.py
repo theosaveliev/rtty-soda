@@ -1,22 +1,36 @@
+from typing import TYPE_CHECKING
+
 from nacl.public import PrivateKey
 
 from .cryptography import kdf, secret
 
-__all__ = ["derive_key", "derive_protected", "genkey", "protect", "pubkey", "unprotect"]
+if TYPE_CHECKING:
+    from .cryptography.kdf import KdfProfile
+
+__all__ = [
+    "KEY_PROTECTION_PROFILE",
+    "derive_key",
+    "derive_protected",
+    "genkey",
+    "protect",
+    "pubkey",
+    "unprotect",
+]
+
+KEY_PROTECTION_PROFILE = kdf.KDF_PROFILES["sensitive"]
 
 
-def derive_key(password: str, kdf_profile: str) -> bytes:
-    prof = kdf.KDF_PROFILES[kdf_profile]
-    return kdf.kdf(password.encode("utf-8"), prof)
+def derive_key(password: str, kdf_profile: KdfProfile) -> bytes:
+    return kdf.kdf(password.encode("utf-8"), kdf_profile)
 
 
 def protect(key_material: bytes, passphrase: str) -> bytes:
-    skey = derive_key(passphrase, "sensitive")
+    skey = derive_key(passphrase, KEY_PROTECTION_PROFILE)
     return secret.encrypt(skey, key_material)
 
 
 def unprotect(protected_key: bytes, passphrase: str) -> bytes:
-    skey = derive_key(passphrase, "sensitive")
+    skey = derive_key(passphrase, KEY_PROTECTION_PROFILE)
     return secret.decrypt(skey, protected_key)
 
 
@@ -38,7 +52,7 @@ def pubkey(private_key: bytes, passphrase: str | None = None) -> bytes:
 
 
 def derive_protected(
-    password: str, kdf_profile: str, passphrase: str | None = None
+    password: str, kdf_profile: KdfProfile, passphrase: str | None = None
 ) -> bytes:
     key_bytes = derive_key(password, kdf_profile)
 

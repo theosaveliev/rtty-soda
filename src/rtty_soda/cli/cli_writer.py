@@ -1,40 +1,30 @@
-import random
-import string
-from typing import TYPE_CHECKING
-
-from rtty_soda.interfaces import Writer
-
-if TYPE_CHECKING:
-    from pathlib import Path
+from pathlib import Path
 
 import click
+
+from rtty_soda.interfaces import Writer
 
 __all__ = ["CliWriter"]
 
 
 class CliWriter(Writer):
     def __init__(self, target: Path | None) -> None:
-        self.target = target
+        self.target = target if isinstance(target, Path) else "-"
 
-    @staticmethod
-    def write_bytes_atomic(target: Path, data: bytes | bytearray) -> None:
-        temp_name = "".join(random.choices(string.ascii_lowercase, k=10))  # noqa: S311
-        temp_path = target.parent / temp_name
-        temp_path.write_bytes(data)
-        temp_path.replace(target)
+        if isinstance(target, Path) and target.exists():
+            click.confirm(
+                f"Overwrite the output file? ({target})", default=False, abort=True
+            )
+
+    def write_str(self, data: str) -> None:
+        with click.open_file(
+            self.target, mode="w", encoding="utf-8", errors="strict"
+        ) as fd:
+            click.echo(data, file=fd, nl=False)
 
     def write_bytes(self, data: bytes | bytearray) -> None:
-        if self.target is None or self.target.stem == "-":
-            click.echo(data, nl=False)
-        else:
-            if self.target.exists():
-                click.confirm(
-                    f"Overwrite the output file? ({self.target})",
-                    default=False,
-                    abort=True,
-                )
-
-            self.write_bytes_atomic(self.target, data)
+        with click.open_file(self.target, mode="wb") as fd:
+            click.echo(data, file=fd, nl=False)
 
     def write_diag(self, message: str) -> None:
         click.echo(message, err=True)

@@ -1,7 +1,12 @@
+from typing import TYPE_CHECKING
+
 from nacl.public import PrivateKey, PublicKey
 
 from .cryptography import public, secret
 from .keys import derive_key, unprotect
+
+if TYPE_CHECKING:
+    from .cryptography.kdf import KdfProfile
 
 __all__ = [
     "decrypt_password",
@@ -34,7 +39,7 @@ def encrypt_secret(
     return secret.encrypt(secret_key, message)
 
 
-def encrypt_password(password: str, message: bytes, kdf_profile: str) -> bytes:
+def encrypt_password(password: str, message: bytes, kdf_profile: KdfProfile) -> bytes:
     secret_key = derive_key(password, kdf_profile)
     return secret.encrypt(secret_key, message)
 
@@ -60,6 +65,6 @@ def decrypt_secret(
     return secret.decrypt(secret_key, message)
 
 
-def decrypt_password(password: str, message: bytes, kdf_profile: str) -> bytes:
+def decrypt_password(password: str, message: bytes, kdf_profile: KdfProfile) -> bytes:
     secret_key = derive_key(password, kdf_profile)
     return secret.decrypt(secret_key, message)

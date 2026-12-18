@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING
 
 from click import argument, command
 
+from rtty_soda.cryptography.kdf import KDF_PROFILES
 from rtty_soda.encoded_io import read_encoded, write_encoded
 from rtty_soda.encoders import ENCODERS
 from rtty_soda.fixed_formatter import FixedFormatter
@@ -35,8 +36,10 @@ def genkey_cmd(
 ) -> None:
     """Generate private/secret key."""
     key = genkey(key_passphrase)
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
+
     write_encoded(key, dest, ENCODERS[encoding], fixed, verbose)
 
 
@@ -61,8 +64,10 @@ def pubkey_cmd(
     source = CliReader(private_key_file)
     private_key = read_encoded(source, ENCODERS[encoding])
     public_key = pubkey(private_key, key_passphrase)
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
+
     write_encoded(public_key, dest, ENCODERS[encoding], fixed, verbose)
 
 
@@ -87,7 +92,9 @@ def kdf_cmd(
 ) -> None:
     """Key derivation function."""
     password = CliReader(password_file).read_str()
-    key = derive_protected(password, profile, key_passphrase)
+    key = derive_protected(password, KDF_PROFILES[profile], key_passphrase)
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
+
     write_encoded(key, dest, ENCODERS[encoding], fixed, verbose)
