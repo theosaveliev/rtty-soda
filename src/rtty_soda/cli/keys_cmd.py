@@ -39,7 +39,7 @@ def genkey_cmd(
     """Generate private/secret key."""
     key_bytes = bytes(PrivateKey.generate())
 
-    if key_passphrase:
+    if key_passphrase is not None:
         key_bytes = protect(key_bytes, key_passphrase)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
@@ -69,7 +69,7 @@ def pubkey_cmd(
     source = CliReader(private_key_file)
     private_bytes = read_encoded(source, ENCODERS[encoding])
 
-    if key_passphrase:
+    if key_passphrase is not None:
         private_bytes = unprotect(private_bytes, key_passphrase)
 
     public_bytes = bytes(PrivateKey(private_bytes).public_key)
@@ -103,7 +103,7 @@ def kdf_cmd(
     password_bytes = CliReader(password_file).read_str().encode("utf-8")
     secret_key = kdf.kdf(password_bytes, KDF_PROFILES[profile])
 
-    if key_passphrase:
+    if key_passphrase is not None:
         secret_key = protect(secret_key, key_passphrase)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None

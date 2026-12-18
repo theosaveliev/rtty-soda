@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 __all__ = ["google_auth_cmd"]
 
 
-@command(aliases=["ga"])
+@command()
 @argument("key_file", type=CliTypes.IN_PATH)
 def google_auth_cmd(key_file: Path) -> None:
     """Google Authenticator TOTP.

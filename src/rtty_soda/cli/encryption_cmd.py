@@ -30,7 +30,7 @@ __all__ = [
 ]
 
 
-@command(aliases=["e"])
+@command()
 @argument("private_key_file", type=CliTypes.IN_PATH)
 @argument("public_key_file", type=CliTypes.IN_PATH)
 @argument("message_file", type=CliTypes.IN_PATH)
@@ -61,7 +61,7 @@ def encrypt_public_cmd(
     private_source = CliReader(private_key_file)
     private_bytes = read_encoded(private_source, ENCODERS[key_encoding])
 
-    if key_passphrase:
+    if key_passphrase is not None:
         private_bytes = unprotect(private_bytes, key_passphrase)
 
     private_key = PrivateKey(private_bytes)
@@ -86,7 +86,7 @@ def encrypt_public_cmd(
     )
 
 
-@command(aliases=["es"])
+@command()
 @argument("key_file", type=CliTypes.IN_PATH)
 @argument("message_file", type=CliTypes.IN_PATH)
 @CliOptions.text
@@ -115,7 +115,7 @@ def encrypt_secret_cmd(
     secret_source = CliReader(key_file)
     secret_key = read_encoded(secret_source, ENCODERS[key_encoding])
 
-    if key_passphrase:
+    if key_passphrase is not None:
         secret_key = unprotect(secret_key, key_passphrase)
 
     source = CliReader(message_file)
@@ -134,7 +134,7 @@ def encrypt_secret_cmd(
     )
 
 
-@command(aliases=["ep"])
+@command()
 @argument("password_file", type=CliTypes.IN_PATH)
 @argument("message_file", type=CliTypes.IN_PATH)
 @CliOptions.text
@@ -177,7 +177,7 @@ def encrypt_password_cmd(
     )
 
 
-@command(aliases=["d"])
+@command()
 @argument("private_key_file", type=CliTypes.IN_PATH)
 @argument("public_key_file", type=CliTypes.IN_PATH)
 @argument("message_file", type=CliTypes.IN_PATH)
@@ -202,7 +202,7 @@ def decrypt_public_cmd(
     private_source = CliReader(private_key_file)
     private_bytes = read_encoded(private_source, ENCODERS[key_encoding])
 
-    if key_passphrase:
+    if key_passphrase is not None:
         private_bytes = unprotect(private_bytes, key_passphrase)
 
     private_key = PrivateKey(private_bytes)
@@ -227,7 +227,7 @@ def decrypt_public_cmd(
         dest.write_bytes(message)
 
 
-@command(aliases=["ds"])
+@command()
 @argument("key_file", type=CliTypes.IN_PATH)
 @argument("message_file", type=CliTypes.IN_PATH)
 @CliOptions.text
@@ -250,7 +250,7 @@ def decrypt_secret_cmd(
     secret_source = CliReader(key_file)
     secret_key = read_encoded(secret_source, ENCODERS[key_encoding])
 
-    if key_passphrase:
+    if key_passphrase is not None:
         secret_key = unprotect(secret_key, key_passphrase)
 
     source = CliReader(message_file)
@@ -269,7 +269,7 @@ def decrypt_secret_cmd(
         dest.write_bytes(message)
 
 
-@command(aliases=["dp"])
+@command()
 @argument("password_file", type=CliTypes.IN_PATH)
 @argument("message_file", type=CliTypes.IN_PATH)
 @CliOptions.text
