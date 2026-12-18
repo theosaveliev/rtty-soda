@@ -1,19 +1,14 @@
 from typing import TYPE_CHECKING
 
 from click import argument, command
+from nacl.public import PrivateKey, PublicKey
 
 from rtty_soda.archivers import ARCHIVERS, UNARCHIVERS
+from rtty_soda.cryptography import kdf, public, secret
 from rtty_soda.cryptography.kdf import KDF_PROFILES
+from rtty_soda.cryptography.key_protection import unprotect
 from rtty_soda.encoded_io import read_encoded, write_encoded
 from rtty_soda.encoders import ENCODERS
-from rtty_soda.encryption import (
-    decrypt_password,
-    decrypt_public,
-    decrypt_secret,
-    encrypt_password,
-    encrypt_public,
-    encrypt_secret,
-)
 from rtty_soda.fixed_formatter import FixedFormatter
 from rtty_soda.message_codec import MessageCodec
 
@@ -64,10 +59,16 @@ def encrypt_public_cmd(
 ) -> None:
     """Encrypt message (public)."""
     private_source = CliReader(private_key_file)
-    private_key = read_encoded(private_source, ENCODERS[key_encoding])
+    private_bytes = read_encoded(private_source, ENCODERS[key_encoding])
+
+    if key_passphrase:
+        private_bytes = unprotect(private_bytes, key_passphrase)
+
+    private_key = PrivateKey(private_bytes)
 
     public_source = CliReader(public_key_file)
-    public_key = read_encoded(public_source, ENCODERS[key_encoding])
+    public_bytes = read_encoded(public_source, ENCODERS[key_encoding])
+    public_key = PublicKey(public_bytes)
 
     source = CliReader(message_file)
     message = source.read_str() if text else source.read_bytes()
@@ -75,7 +76,7 @@ def encrypt_public_cmd(
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     packed = codec.pack(message)
 
-    data = encrypt_public(private_key, public_key, packed.data, key_passphrase)
+    data = public.encrypt(private_key, public_key, packed.data)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
@@ -114,13 +115,16 @@ def encrypt_secret_cmd(
     secret_source = CliReader(key_file)
     secret_key = read_encoded(secret_source, ENCODERS[key_encoding])
 
+    if key_passphrase:
+        secret_key = unprotect(secret_key, key_passphrase)
+
     source = CliReader(message_file)
     message = source.read_str() if text else source.read_bytes()
 
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     packed = codec.pack(message)
 
-    data = encrypt_secret(secret_key, packed.data, key_passphrase)
+    data = secret.encrypt(secret_key, packed.data)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
@@ -154,7 +158,8 @@ def encrypt_password_cmd(
     verbose: bool,
 ) -> None:
     """Encrypt message (password)."""
-    password = CliReader(password_file).read_str()
+    password_bytes = CliReader(password_file).read_str().encode("utf-8")
+    secret_key = kdf.kdf(password_bytes, KDF_PROFILES[kdf_profile])
 
     source = CliReader(message_file)
     message = source.read_str() if text else source.read_bytes()
@@ -162,7 +167,7 @@ def encrypt_password_cmd(
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     packed = codec.pack(message)
 
-    data = encrypt_password(password, packed.data, KDF_PROFILES[kdf_profile])
+    data = secret.encrypt(secret_key, packed.data)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
@@ -195,15 +200,21 @@ def decrypt_public_cmd(
 ) -> None:
     """Decrypt message (public)."""
     private_source = CliReader(private_key_file)
-    private_key = read_encoded(private_source, ENCODERS[key_encoding])
+    private_bytes = read_encoded(private_source, ENCODERS[key_encoding])
+
+    if key_passphrase:
+        private_bytes = unprotect(private_bytes, key_passphrase)
+
+    private_key = PrivateKey(private_bytes)
 
     public_source = CliReader(public_key_file)
-    public_key = read_encoded(public_source, ENCODERS[key_encoding])
+    public_bytes = read_encoded(public_source, ENCODERS[key_encoding])
+    public_key = PublicKey(public_bytes)
 
     source = CliReader(message_file)
     data = read_encoded(source, ENCODERS[data_encoding])
 
-    data = decrypt_public(private_key, public_key, data, key_passphrase)
+    data = public.decrypt(private_key, public_key, data)
 
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     message = codec.unpack(data)
@@ -239,10 +250,13 @@ def decrypt_secret_cmd(
     secret_source = CliReader(key_file)
     secret_key = read_encoded(secret_source, ENCODERS[key_encoding])
 
+    if key_passphrase:
+        secret_key = unprotect(secret_key, key_passphrase)
+
     source = CliReader(message_file)
     data = read_encoded(source, ENCODERS[data_encoding])
 
-    data = decrypt_secret(secret_key, data, key_passphrase)
+    data = secret.decrypt(secret_key, data)
 
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     message = codec.unpack(data)
@@ -273,12 +287,13 @@ def decrypt_password_cmd(
     output_file: Path | None,
 ) -> None:
     """Decrypt message (password)."""
-    password = CliReader(password_file).read_str()
+    password_bytes = CliReader(password_file).read_str().encode("utf-8")
+    secret_key = kdf.kdf(password_bytes, KDF_PROFILES[kdf_profile])
 
     source = CliReader(message_file)
     data = read_encoded(source, ENCODERS[data_encoding])
 
-    data = decrypt_password(password, data, KDF_PROFILES[kdf_profile])
+    data = secret.decrypt(secret_key, data)
 
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     message = codec.unpack(data)

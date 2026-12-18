@@ -1,12 +1,14 @@
 from typing import TYPE_CHECKING
 
 from click import argument, command
+from nacl.public import PrivateKey
 
+from rtty_soda.cryptography import kdf
 from rtty_soda.cryptography.kdf import KDF_PROFILES
+from rtty_soda.cryptography.key_protection import protect, unprotect
 from rtty_soda.encoded_io import read_encoded, write_encoded
 from rtty_soda.encoders import ENCODERS
 from rtty_soda.fixed_formatter import FixedFormatter
-from rtty_soda.keys import derive_protected, genkey, pubkey
 
 from .cli_options import CliOptions
 from .cli_reader import CliReader
@@ -35,12 +37,15 @@ def genkey_cmd(
     verbose: bool,
 ) -> None:
     """Generate private/secret key."""
-    key = genkey(key_passphrase)
+    key_bytes = bytes(PrivateKey.generate())
+
+    if key_passphrase:
+        key_bytes = protect(key_bytes, key_passphrase)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(key, dest, ENCODERS[encoding], fixed, verbose)
+    write_encoded(key_bytes, dest, ENCODERS[encoding], fixed, verbose)
 
 
 @command()
@@ -62,13 +67,17 @@ def pubkey_cmd(
 ) -> None:
     """Get public key."""
     source = CliReader(private_key_file)
-    private_key = read_encoded(source, ENCODERS[encoding])
-    public_key = pubkey(private_key, key_passphrase)
+    private_bytes = read_encoded(source, ENCODERS[encoding])
+
+    if key_passphrase:
+        private_bytes = unprotect(private_bytes, key_passphrase)
+
+    public_bytes = bytes(PrivateKey(private_bytes).public_key)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(public_key, dest, ENCODERS[encoding], fixed, verbose)
+    write_encoded(public_bytes, dest, ENCODERS[encoding], fixed, verbose)
 
 
 @command()
@@ -91,10 +100,13 @@ def kdf_cmd(
     verbose: bool,
 ) -> None:
     """Key derivation function."""
-    password = CliReader(password_file).read_str()
-    key = derive_protected(password, KDF_PROFILES[profile], key_passphrase)
+    password_bytes = CliReader(password_file).read_str().encode("utf-8")
+    secret_key = kdf.kdf(password_bytes, KDF_PROFILES[profile])
+
+    if key_passphrase:
+        secret_key = protect(secret_key, key_passphrase)
 
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(key, dest, ENCODERS[encoding], fixed, verbose)
+    write_encoded(secret_key, dest, ENCODERS[encoding], fixed, verbose)
