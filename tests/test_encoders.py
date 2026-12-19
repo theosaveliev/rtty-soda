@@ -1,41 +1,78 @@
-from rtty_soda.encoders import (
-    Base10Encoder,
-    Base26Encoder,
-    Base31Encoder,
-    Base32Encoder,
-    Base36Encoder,
-    Base64Encoder,
-)
+import pytest
+
+from rtty_soda.encoders import ENCODERS
+from rtty_soda.encoders.encoder_base import EncoderBase
+
+TARGET = ENCODERS.keys() - {"binary"}
+
+ONE_HUNDRED = [
+    ("base10", b"100"),
+    ("base26", b"DW"),
+    ("base31", "ГЗ".encode()),
+    ("base32", b"MQ======"),
+    ("base36", b"2S"),
+    ("base64", b"ZA=="),
+]
+
+ROUND_TRIP = [
+    b"",
+    b"\x00",
+    b"\x00\x00",
+    b"\x01",
+    b"\x00\x01",
+    b"\x64",
+    b"\x00\x00\x64",
+    bytes(range(256)),
+]
+
+INVALID = [("base10", b"A"), ("base26", b"0"), ("base31", b"A"), ("base36", b"@")]
+
+BYTES_PER_SYMBOL = [
+    ("base10", 1),
+    ("base26", 1),
+    ("base31", 2),
+    ("base32", 1),
+    ("base36", 1),
+    ("base64", 1),
+]
 
 
-def test_encoders() -> None:
-    assert Base10Encoder.encode(b"\x64") == "100"
-    assert Base10Encoder.decode("100") == b"\x64"
+@pytest.mark.parametrize(("name", "expected"), ONE_HUNDRED)
+def test_known_value(name: str, expected: bytes) -> None:
+    encoder = ENCODERS[name]
+    assert encoder is not None
 
-    assert Base26Encoder.encode(b"\x64") == "DW"
-    assert Base26Encoder.decode("DW") == b"\x64"
-
-    assert Base31Encoder.encode(b"\x64") == "ГЗ"
-    assert Base31Encoder.decode("ГЗ") == b"\x64"
-
-    assert Base32Encoder.encode(b"\x64") == "MQ======"
-    assert Base32Encoder.decode("MQ======") == b"\x64"
-
-    assert Base36Encoder.encode(b"\x64") == "2S"
-    assert Base36Encoder.decode("2S") == b"\x64"
-
-    assert Base64Encoder.encode(b"\x64") == "ZA=="
-    assert Base64Encoder.decode("ZA==") == b"\x64"
+    assert encoder.encode(b"\x64") == expected
+    assert encoder.decode(expected) == b"\x64"
 
 
-def test_encoders_edge() -> None:
-    scope = (Base10Encoder, Base26Encoder, Base31Encoder, Base36Encoder)
-    for enc in scope:
-        assert enc.encode(b"") == ""
-        assert enc.decode("") == b""
+@pytest.mark.parametrize("name", TARGET)
+@pytest.mark.parametrize("data", ROUND_TRIP)
+def test_round_trip(name: str, data: bytes) -> None:
+    encoder = ENCODERS[name]
+    assert encoder is not None
 
-        assert enc.decode(enc.zero) == b"\x00"
-        assert enc.decode(enc.zero + enc.zero) == b"\x00\x00"
+    encoded = encoder.encode(data)
 
-        one = enc.alphabet[1]
-        assert enc.decode(enc.zero + enc.zero + one) == b"\x00\x00\x01"
+    assert isinstance(encoded, bytes)
+    assert encoder.decode(encoded) == data
+
+
+@pytest.mark.parametrize(("name", "expected"), BYTES_PER_SYMBOL)
+def test_bytes_per_symbol(name: str, expected: int) -> None:
+    encoder = ENCODERS[name]
+    assert encoder is not None
+
+    if isinstance(encoder, EncoderBase):
+        assert len(encoder.zero.encode("utf-8")) == expected
+
+    assert encoder.bytes_per_symbol == expected
+
+
+@pytest.mark.parametrize(("name", "invalid"), INVALID)
+def test_invalid(name: str, invalid: bytes) -> None:
+    encoder = ENCODERS[name]
+    assert encoder is not None
+
+    with pytest.raises(ValueError, match="Invalid character"):
+        encoder.decode(invalid)
