@@ -32,17 +32,17 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 2. Install rtty-soda:
    ```
-   % uv tool install "rtty-soda[cli]"
+   uv tool install "rtty-soda[cli]"
    ```
 3. Remove rtty-soda:
    ```
-   % uv tool uninstall rtty-soda
+   uv tool uninstall rtty-soda
    ```
 
 #### Docker
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.8.0
+docker run -it --rm -h rtty-soda -v .:/home/app/host nett/rtty-soda:0.8.0
 ```
 
 
@@ -51,7 +51,7 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 All commands have `[-h | --help]` option.
 
 ```
-% soda
+soda
 Usage: soda [OPTIONS] COMMAND [ARGS]...
 
 Options:
@@ -74,7 +74,7 @@ Commands:
   pubkey                 Get public key.
 ```
 
-Some commands have aliases, so `% soda encrypt-password ...` and `% soda ep ...`
+Some commands have aliases, so `soda encrypt-password ...` and `soda ep ...`
 are equivalent.
 
 
@@ -82,13 +82,13 @@ are equivalent.
 #### Key generation
 
 ```
-% soda genkey | tee alice | soda pubkey - | tee alice_pub
-IBSDT0NBItGEtSD4hp5ipqSyt6oBpGfu8M6hI/9f3lQ=
+soda genkey | tee alice | soda pubkey - | tee alice_pub
+lXyXzo/VSFemYGZC7UU/5amP2Kf2K5bW0+kqQC4De1Q=
 
-% soda genkey | tee bob | soda pubkey - | tee bob_pub
-WZtYZKzAXQEt4GsQ/YsfReQlIIDGka1gcKEkjL9z8W0=
+soda genkey | tee bob | soda pubkey - | tee bob_pub
+ejDx9GLeXlqiUQXnPEtCW7B1bv9tnjXA1O9SJ7cs2Sc=
 
-% soda genkey -h
+soda genkey -h
 Usage: soda genkey [OPTIONS]
 
   Generate private/secret key.
@@ -108,16 +108,16 @@ Options:
 Alice sends the message to Bob:
 
 ```
-% cat message
+cat message
 A telegraph key is a specialized electrical switch used by a trained operator to
 transmit text messages in Morse code in a telegraphy system.
 The first telegraph key was invented by Alfred Vail, an associate of Samuel Morse.
 (c) Wikipedia
 
-% soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
-Vd5KXewKLpcydvjEt+WcE4NGoptQavYqXnt2f5TPCP5pzBYnCi/MnXE2JgBUNV7urovhOgxaDZ2LPZDe
+soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
+DPRDvSDlXgAuYAD8xk3ohkKLpztJSvaw1a+ltjE/GkMj8yIdL5xV/+IXILaM5sDjkzJuZR3OyhU+GonI
 
-% soda encrypt-public -h
+soda encrypt-public -h
 Usage: soda encrypt-public [OPTIONS] PRIVATE_KEY_FILE PUBLIC_KEY_FILE
                            MESSAGE_FILE
 
@@ -140,7 +140,7 @@ Options:
 #### Decryption
 
 ```
-% soda decrypt-public bob alice_pub encrypted
+soda decrypt-public bob alice_pub encrypted
 A telegraph key is a specialized electrical switch used by a trained operator to
 transmit text messages in Morse code in a telegraphy system.
 The first telegraph key was invented by Alfred Vail, an associate of Samuel Morse.
@@ -153,16 +153,16 @@ The first telegraph key was invented by Alfred Vail, an associate of Samuel Mors
 Alice and Bob share a key for symmetric encryption:
 
 ```
-% soda genkey > shared
-% soda encrypt-secret shared message -o encrypted
-% soda decrypt-secret shared encrypted -o message
+soda genkey > shared
+soda encrypt-secret shared message -o encrypted
+soda decrypt-secret shared encrypted -o message
 ```
 
 Another day, they share a password:
 
 ```
-% printf '%s' qwerty | soda encrypt-password - message -p interactive -o encrypted
-% printf '%s' qwerty | soda decrypt-password - encrypted -p interactive -o message
+printf '%s' qwerty | soda encrypt-password - message -p interactive -o encrypted
+printf '%s' qwerty | soda decrypt-password - encrypted -p interactive -o message
 ```
 
 
@@ -185,10 +185,10 @@ No metadata is stored or asked of the user to keep the interface simple.
 The trade-off is that password strength is critical.
 
 ```
-% printf '%s' qwerty | soda kdf - -p interactive
+printf '%s' qwerty | soda kdf - -p interactive
 nyrhtkkOR3q1UUR8dBloIwTDWsbgiE8r10MGg+xYnDc=
 
-% soda kdf -h
+soda kdf -h
 Usage: soda kdf [OPTIONS] PASSWORD_FILE
 
   Key derivation function.
@@ -218,27 +218,27 @@ That works as follows:
 4. The result is encoded with Base64, which adds ~33% overhead
 
 ```
-% soda es shared message -t -v -c brotli > /dev/null
+soda es shared message -t -v -c brotli > /dev/null
 Length: 216
 Groups: 0
 Overhead: -9%
-% soda es shared message -t -v -c zstd > /dev/null
+soda es shared message -t -v -c zstd > /dev/null
 Length: 276
 Groups: 0
 Overhead: 16%
-% soda es shared message -t -v -c zlib > /dev/null
+soda es shared message -t -v -c zlib > /dev/null
 Length: 280
 Groups: 0
 Overhead: 18%
-% soda es shared message -t -v -c bz2 > /dev/null
+soda es shared message -t -v -c bz2 > /dev/null
 Length: 336
 Groups: 0
 Overhead: 41%
-% soda es shared message -t -v -c lzma > /dev/null
+soda es shared message -t -v -c lzma > /dev/null
 Length: 320
 Groups: 0
 Overhead: 34%
-% soda es shared message -t -v -c raw > /dev/null
+soda es shared message -t -v -c raw > /dev/null
 Length: 372
 Groups: 0
 Overhead: 56%
@@ -250,11 +250,11 @@ Overhead: 56%
 The rtty-soda supports various encodings:
 
 ```
-% soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
-2I6MC BQI1J T1YQK FYCVU PRG2H MBUA0 LY3VH RZ2WX HC0Y4 E4DMQ 5WJ55 2AYMQ 13SQZ
-AQ8CO Z2FAI TYV7M DUNZA BHTBJ DOJ7O NFLZ5 QUSW4 F1C63 66S7E 4D7JB PJ97T 3NTUW
-9FHDZ 6XQIR M3BXJ MRER6 291NF LFT3K QAIO6 2INJO BZCWL TRIMU POZ1G 0BP13 X6EJ2
-50T36 4RUAL U6K2A ITWZZ 51JQD IIV9P 2LKT0 J7AOY 0ICS0 MLDEP ON6
+soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
+52RK6 IVPQH JCP2Y 53U6E 6W3GJ X64TE 97PDQ J1CLD NBYVW C7PWM NTUJ5 KXUR0 GJDZ3
+XNOKT MX5WT UL91G VBHWN 95VNC YS4D4 H7J14 PLBU2 3MWTQ BMHSH HUDNX E3BBM Y2NYN
+K90RQ JW6US T16QS 9LI1Y U8KC2 3NPB9 KFOH2 NBRJL 5A18Y KJRDH XQ6SS 0C02L 25PN0
+JV99E GDW47 75PD4 M94SM I7GPI CM74W PLV4C 45X6Y N024N NLQGV W2Z
 ```
 
 
@@ -263,7 +263,7 @@ AQ8CO Z2FAI TYV7M DUNZA BHTBJ DOJ7O NFLZ5 QUSW4 F1C63 66S7E 4D7JB PJ97T 3NTUW
 Common options can be set in the environment variables:
 
 ```
-% cat ~/.soda/example.env
+cat ~/.soda/example.env
 SODA_TEXT=0
 SODA_KEY_PASSPHRASE="He in a few minutes ravished this fair creature, or at least would have ravished her, if she had not, by a timely compliance, prevented him."
 SODA_KEY_ENCODING=binary
@@ -283,7 +283,7 @@ When `--key-passphrase <passphrase>` is used, the key is automatically
 encrypted or decrypted using the same parameters as the following command:
 
 ```
-% soda encrypt-password <passphrase> <key> --kdf-profile sensitive --data-encoding binary --compression raw
+soda encrypt-password <passphrase> <key> --kdf-profile sensitive --data-encoding binary --compression raw
 ```
 
 
@@ -291,30 +291,30 @@ encrypted or decrypted using the same parameters as the following command:
 
 - Password source
   ```
-  % printf '%s' "A line from a book or a poem" | soda kdf - -e base85 -p interactive
+  printf '%s' "A line from a book or a poem" | soda kdf - -e base85 -p interactive
   m{>=`wYG?N@J=H1Ya|si#$%$D?>GH9q;`=|eO<+q
   ```
 
 - WireGuard keyer
   ```
-  % printf '%s' "A line from a book or a poem" | soda kdf - -p interactive -o privkey
-  % cat privkey
+  printf '%s' "A line from a book or a poem" | soda kdf - -p interactive -o privkey
+  cat privkey
   mFhHwrW2iHfwTiL0ayQVMsZjopXvN/05pHaRUH1dxZM=
-  % soda pubkey privkey
+  soda pubkey privkey
   PFFEXKSEMaO0HdFvHRxTmGI3WsKgokFtZx73Jjrd+l4=
-  % cat privkey | wg pubkey
+  cat privkey | wg pubkey
   F2B674kXVcTznnRPWCVasx1miCT+yUtXQ3P5Ecee4zI=
   ```
 
 - Secure storage
   ```
-  % printf '%s' "A remarkable example of misplaced confidence" > sensitive_data
-  % printf '%s' "Blessed with opinions, cursed with thought" > data_password
-  % soda ep data_password sensitive_data -e binary -p interactive -o encrypted_data
-  % printf '%s' "Too serious to be wise" > offset_password
-  % soda kdf offset_password -e base10 -p interactive -g 10 | head -1
+  printf '%s' "A remarkable example of misplaced confidence" > sensitive_data
+  printf '%s' "Blessed with opinions, cursed with thought" > data_password
+  soda ep data_password sensitive_data -e binary -p interactive -o encrypted_data
+  printf '%s' "Too serious to be wise" > offset_password
+  soda kdf offset_password -e base10 -p interactive -g 10 | head -1
   6723310142 5782734903 6826049947 3144110731 3379814072 9977180646 5380310211
-  % sudo dd if=./encrypted_data of=/dev/sdb1 bs=1 seek=6174465709
+  sudo dd if=./encrypted_data of=/dev/sdb1 bs=1 seek=6174465709
   75+0 records in
   75+0 records out
   75 bytes transferred in 0.000769 secs (97529 bytes/sec)
@@ -324,10 +324,10 @@ encrypted or decrypted using the same parameters as the following command:
 
 - Google Authenticator keyer
   ```
-  % soda genkey -e base32 | tee totp_key
-  6C5UIKLUNIEERFQFA2EUYZS77AUDWSZYZ5SXUPPV4UJ7ZCRS4LKA====
-  % soda google-auth totp_key
-  919 561 (expires in 13s)
+  soda genkey -e base32 | tee totp_key
+  OKFUEGGZ2ZSL2BNSEDASOFX5MBYM4NG7AKT3TPIH7DCKRPIDABNQ====
+  soda google-auth totp_key
+  006 723 (expires in 12s)
   ```
 
 
@@ -336,15 +336,15 @@ encrypted or decrypted using the same parameters as the following command:
 https://asciinema.org/a/1272454
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.8.0
+docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.8.0
 
-% source ~/.soda/museum.env
-% soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
-ЖБКНЙ ЧДЦТР ПРБКН ЗВОЮЙ ЬЬЬЛВ ОВЯТН ОЯЖФМ ТЩЕФВ ДХЕОЛ ЙРПЩЕ ВН
-% soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
-ДЖУСО ЮНШКВ РЬМЛХ ЯЦФХИ АЬВЧМ ФКЛЦУ ГНЩУЭ СШЯТД ЕЧЙЫЕ ЬЮШЧЭ ШЯ
+source ~/.soda/museum.env
+soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
+ЖЦБСЖ ЦОЧЧФ ШРЛЕЦ ГЖПГЙ ГЗОМП МЗЬНМ ДХЧЛО МЫОПЧ ЖЖФЯО ФДЭШФ ЕТ
+soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
+ВЕМЫГ ФБЗЫЯ ДИИТБ ОЗНДБ ХПХВЧ РЧИЮЛ ЯЮОМИ ЦЭЩЕУ ТВУИЧ ЫОХСХ ФЧ
 
-% cat телеграмма
+cat телеграмма
 Телетайп — стартстопный приёмно-передающий телеграфный аппарат с клавиатурой
 как у пищущей машинки, применявшийся также в качестве терминала устройств
 вычислительной техники.
@@ -352,15 +352,15 @@ https://asciinema.org/a/1272454
 и используют дисплей вместо принтера.
 (c) Wikipedia
 
-% soda e 173-закрытый 305-публичный телеграмма -v
-БТЮЭО ВЧРИЮ ИУКЕУ БЯХАШ ПХЕЕБ АГЮЦЩ МГКХШ ПЮЛУС ЗОЮКИ ДНХИП ЫВЯЩЛ
-ЖФЧБД МЖЗДП ЯВГЖЛ ПЙТЮТ ЛЯПЖЫ ДТШМА ПЯЦЫЖ МЬЫМВ ТКГЫС РНОЧЦ ЖДЛБЯ
-ВСЕСБ ВТИАЯ ЬАЧЖИ ЕКЦЮУ ТВМИБ ТАПСО ЗЯФВВ ДЛИРЖ ЙРСЖЦ ННВВВ ЕЕЭПМ
-ЛТДСЧ КНПЦЛ ЮЛЩЦГ ЬМЛЖИ КЭГЯФ ЙЯЯЫР УРФФМ ЛТЫАЫ РКЛЗВ ОЫЕЙВ ЦТУУД
-КФГВД ЙПТДС ЮСДХЧ ЧЖЭГР КЕФДЭ ЫЙЩМЛ ЕЕШСЫ ЩНЛТЗ ЛЫЦЛР ЛШФКК ДКНЭЮ
-ФЛФОК ЕПЬЭД АЬЮПШ АЗЭТЬ ИЮУЮЩ БГЛВВ ЮДАКВ РДМИЕ СМГЛГ ОВЗЭЕ ЗЖДЩС
-СЕЗКЙ ОФЙАБ УЖТЫХ ГВЛОЕ ЫЮЧЙР ТООБЛ ЗХЛМЛ МББЕФ ДЧПФМ ТЫЖТТ БРЦСЦ
-ЭЗЗЕЧ УФБИБ ЛОЖКЙ ЖКИДЖ ЮУКМЕ ХАЛЙЮ ХИДУ
+soda e 173-закрытый 305-публичный телеграмма -v
+ВВШМШ БФЛМИ ИБЧЖП МЦЦХЮ ДБЖЯС МЖХГЫ СТСЩГ ЫУЧЫБ ЧШХСЙ КЛЗЮТ ПЛЛЗК
+КФТЦЫ ИЫЬЙК ЫХЦБН ИЕКХА ГЧЦЙУ ШШЙПЮ ЮДЦЕЕ ВЮЯДЕ ЗШЙЙЩ ЛЫЕФС ЬОПФЧ
+ХЕКЭЩ ХХЫИТ ЕУЕЫС ЫСЕНУ ШДЭМЯ ЙРХТД УЖМБВ ШДЕПХ ЦМОФТ ЧХКПЙ ТЙАЩУ
+ГФМФЕ ЯМЕДД МЕЕЙЖ ТХХЮД НВЦУУ ИЫССО ШЧУРЩ ФЩИСП ЕУТЖМ БНМТТ ТРРЙМ
+ТЮКЬЭ ШЛУХХ ЕЯЩСГ ИСВВЮ УПЭРФ ЬГМША УЕЯЙИ ТПЫСЮ ЦЖСЧС АСЩБМ ИШУЩЦ
+БЗЛЦЫ СПЕЕЧ ЩФИЮЗ ДУЬУУ ГВЩЧН ЙУЙОЮ ЬДУНЬ ДЖФЛЙ ДСГЛР ЙГДМХ ЮВФЗЮ
+ХЩЕБИ МБАОА РЫЩИК ЫНЛГД ЖШЩОЭ ЬУУМС ЬФЬЗЮ ИГЯИЯ ГУЙНЫ ЯЙБПО ГПЖЦБ
+ПШТЯФ ЖФКЭЮ ЭВАБЯ ЖЩРИЭ ЩНРЫМ АПМЯВ ЗФШЧ
 Length: 419
 Groups: 84
 Overhead: 39%

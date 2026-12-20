@@ -32,17 +32,17 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 2. Install rtty-soda:
    ```
-   % uv tool install "rtty-soda[cli]"
+   uv tool install "rtty-soda[cli]"
    ```
 3. Remove rtty-soda:
    ```
-   % uv tool uninstall rtty-soda
+   uv tool uninstall rtty-soda
    ```
 
 #### Docker
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/{{ project.name }}:{{ project.version }}
+docker run -it --rm -h rtty-soda -v .:/home/app/host nett/{{ project.name }}:{{ project.version }}
 ```
 
 
@@ -51,11 +51,11 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 All commands have `[-h | --help]` option.
 
 ```
-% soda
+soda
 {{ "soda" | shell | trim }}
 ```
 
-Some commands have aliases, so `% soda encrypt-password ...` and `% soda ep ...`
+Some commands have aliases, so `soda encrypt-password ...` and `soda ep ...`
 are equivalent.
 
 
@@ -63,13 +63,13 @@ are equivalent.
 #### Key generation
 
 ```
-% soda genkey | tee alice | soda pubkey - | tee alice_pub
+soda genkey | tee alice | soda pubkey - | tee alice_pub
 {{ "soda genkey | tee docs/alice | soda pubkey - | tee docs/alice_pub" | shell | trim }}
 
-% soda genkey | tee bob | soda pubkey - | tee bob_pub
+soda genkey | tee bob | soda pubkey - | tee bob_pub
 {{ "soda genkey | tee docs/bob | soda pubkey - | tee docs/bob_pub" | shell | trim }}
 
-% soda genkey -h
+soda genkey -h
 {{ "soda genkey -h" | shell | trim }}
 ```
 
@@ -78,20 +78,20 @@ are equivalent.
 Alice sends the message to Bob:
 
 ```
-% cat message
+cat message
 {{ "cat docs/message" | shell | trim }}
 
-% soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
+soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
 {{ "soda encrypt-public docs/alice docs/bob_pub docs/message | tee docs/encrypted_public | cut -c 1-80" | shell | trim }}
 
-% soda encrypt-public -h
+soda encrypt-public -h
 {{ "soda encrypt-public -h" | shell | trim }}
 ```
 
 #### Decryption
 
 ```
-% soda decrypt-public bob alice_pub encrypted
+soda decrypt-public bob alice_pub encrypted
 {{ "soda decrypt-public docs/bob docs/alice_pub docs/encrypted_public" | shell | trim }}
 {% set _ = "rm docs/encrypted_public" | shell -%}
 ```
@@ -102,11 +102,11 @@ Alice sends the message to Bob:
 Alice and Bob share a key for symmetric encryption:
 
 ```
-% soda genkey > shared
+soda genkey > shared
 {{ "soda genkey > docs/shared" | shell | trim -}}
-% soda encrypt-secret shared message -o encrypted
+soda encrypt-secret shared message -o encrypted
 {% set _ = "yes | soda encrypt-secret docs/shared docs/message -o docs/encrypted_secret" | shell -%}
-% soda decrypt-secret shared encrypted -o message
+soda decrypt-secret shared encrypted -o message
 {% set _ = "yes | soda decrypt-secret docs/shared docs/encrypted_secret -o docs/message" | shell -%}
 {% set _ = "rm docs/encrypted_secret" | shell -%}
 ```
@@ -114,10 +114,10 @@ Alice and Bob share a key for symmetric encryption:
 Another day, they share a password:
 
 ```
-% printf '%s' qwerty | soda encrypt-password - message -p interactive -o encrypted
+printf '%s' qwerty | soda encrypt-password - message -p interactive -o encrypted
 {% set _ = "rm docs/encrypted_password" | shell -%}
 {% set _ = "printf '%s' qwerty | soda encrypt-password - docs/message -p interactive -o docs/encrypted_password" | shell -%}
-% printf '%s' qwerty | soda decrypt-password - encrypted -p interactive -o message
+printf '%s' qwerty | soda decrypt-password - encrypted -p interactive -o message
 {% set _ = "rm docs/message" | shell -%}
 {% set _ = "printf '%s' qwerty | soda decrypt-password - docs/encrypted_password -p interactive -o docs/message" | shell -%}
 {% set _ = "rm docs/encrypted_password" | shell -%}
@@ -143,10 +143,10 @@ No metadata is stored or asked of the user to keep the interface simple.
 The trade-off is that password strength is critical.
 
 ```
-% printf '%s' qwerty | soda kdf - -p interactive
+printf '%s' qwerty | soda kdf - -p interactive
 {{ "printf '%s' qwerty | soda kdf - -p interactive" | shell | trim }}
 
-% soda kdf -h
+soda kdf -h
 {{ "soda kdf -h" | shell | trim }}
 ```
 
@@ -164,17 +164,17 @@ That works as follows:
 4. The result is encoded with Base64, which adds ~33% overhead
 
 ```
-% soda es shared message -t -v -c brotli > /dev/null
+soda es shared message -t -v -c brotli > /dev/null
 {{ "soda es docs/shared docs/message -t -v -c brotli > /dev/null" | shell | trim }}
-% soda es shared message -t -v -c zstd > /dev/null
+soda es shared message -t -v -c zstd > /dev/null
 {{ "soda es docs/shared docs/message -t -v -c zstd > /dev/null" | shell | trim }}
-% soda es shared message -t -v -c zlib > /dev/null
+soda es shared message -t -v -c zlib > /dev/null
 {{ "soda es docs/shared docs/message -t -v -c zlib > /dev/null" | shell | trim }}
-% soda es shared message -t -v -c bz2 > /dev/null
+soda es shared message -t -v -c bz2 > /dev/null
 {{ "soda es docs/shared docs/message -t -v -c bz2 > /dev/null" | shell | trim }}
-% soda es shared message -t -v -c lzma > /dev/null
+soda es shared message -t -v -c lzma > /dev/null
 {{ "soda es docs/shared docs/message -t -v -c lzma > /dev/null" | shell | trim }}
-% soda es shared message -t -v -c raw > /dev/null
+soda es shared message -t -v -c raw > /dev/null
 {{ "soda es docs/shared docs/message -t -v -c raw > /dev/null" | shell | trim }}
 {% set _ = "rm docs/shared" | shell -%}
 ```
@@ -185,7 +185,7 @@ That works as follows:
 The rtty-soda supports various encodings:
 
 ```
-% soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
+soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
 {{ "soda encrypt-public docs/alice docs/bob_pub docs/message --data-encoding base36 --group-len 5 --text" | shell | trim }}
 {% set _ = "rm docs/alice docs/alice_pub docs/bob docs/bob_pub" | shell -%}
 ```
@@ -196,7 +196,7 @@ The rtty-soda supports various encodings:
 Common options can be set in the environment variables:
 
 ```
-% cat ~/.soda/example.env
+cat ~/.soda/example.env
 {{ "cat docs/example.env" | shell | trim }}
 ```
 
@@ -208,7 +208,7 @@ When `--key-passphrase <passphrase>` is used, the key is automatically
 encrypted or decrypted using the same parameters as the following command:
 
 ```
-% soda encrypt-password <passphrase> <key> --kdf-profile sensitive --data-encoding binary --compression raw
+soda encrypt-password <passphrase> <key> --kdf-profile sensitive --data-encoding binary --compression raw
 ```
 
 
@@ -216,36 +216,36 @@ encrypted or decrypted using the same parameters as the following command:
 
 - Password source
   ```
-  % printf '%s' "A line from a book or a poem" | soda kdf - -e base85 -p interactive
+  printf '%s' "A line from a book or a poem" | soda kdf - -e base85 -p interactive
   {{ 'printf "%s" "A line from a book or a poem" | soda kdf - -e base85 -p interactive' | shell | trim }}
   ```
 
 - WireGuard keyer
   ```
-  % printf '%s' "A line from a book or a poem" | soda kdf - -p interactive -o privkey
+  printf '%s' "A line from a book or a poem" | soda kdf - -p interactive -o privkey
   {% set _ = 'printf "%s" "A line from a book or a poem" | soda kdf - -p interactive -o docs/privkey' | shell | trim -%}
-  % cat privkey
+  cat privkey
   {{ "cat docs/privkey" | shell | trim }}
-  % soda pubkey privkey
+  soda pubkey privkey
   {{ "soda pubkey docs/privkey" | shell | trim }}
-  % cat privkey | wg pubkey
+  cat privkey | wg pubkey
   F2B674kXVcTznnRPWCVasx1miCT+yUtXQ3P5Ecee4zI=
   {% set _ = "rm docs/privkey" | shell -%}
   ```
 
 - Secure storage
   ```
-  % printf '%s' "A remarkable example of misplaced confidence" > sensitive_data
+  printf '%s' "A remarkable example of misplaced confidence" > sensitive_data
   {% set _ = 'printf "%s" "A remarkable example of misplaced confidence" > docs/sensitive_data' | shell | trim -%}
-  % printf '%s' "Blessed with opinions, cursed with thought" > data_password
+  printf '%s' "Blessed with opinions, cursed with thought" > data_password
   {% set _ = 'printf "%s" "Blessed with opinions, cursed with thought" > docs/data_password' | shell | trim -%}
-  % soda ep data_password sensitive_data -e binary -p interactive -o encrypted_data
+  soda ep data_password sensitive_data -e binary -p interactive -o encrypted_data
   {% set _ = 'yes | soda ep docs/data_password docs/sensitive_data -e binary -p interactive -o docs/encrypted_data' | shell | trim -%}
-  % printf '%s' "Too serious to be wise" > offset_password
+  printf '%s' "Too serious to be wise" > offset_password
   {% set _ = 'printf "%s" "Too serious to be wise" > docs/offset_password' | shell | trim -%}
-  % soda kdf offset_password -e base10 -p interactive -g 10 | head -1
+  soda kdf offset_password -e base10 -p interactive -g 10 | head -1
   {{ "soda kdf docs/offset_password -e base10 -p interactive -g 10 | head -1" | shell | trim }}
-  % sudo dd if=./encrypted_data of=/dev/sdb1 bs=1 seek=6174465709
+  sudo dd if=./encrypted_data of=/dev/sdb1 bs=1 seek=6174465709
   75+0 records in
   75+0 records out
   75 bytes transferred in 0.000769 secs (97529 bytes/sec)
@@ -256,9 +256,9 @@ encrypted or decrypted using the same parameters as the following command:
 
 - Google Authenticator keyer
   ```
-  % soda genkey -e base32 | tee totp_key
+  soda genkey -e base32 | tee totp_key
   {{ "soda genkey -e base32 | tee docs/totp_key" | shell | trim }}
-  % soda google-auth totp_key
+  soda google-auth totp_key
   {{ "soda google-auth docs/totp_key" | shell | trim }}
   {% set _ = "rm docs/totp_key" | shell -%}
   ```
@@ -269,26 +269,26 @@ encrypted or decrypted using the same parameters as the following command:
 https://asciinema.org/a/1272454
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/{{ project.name }}:{{ project.version }}
+docker run -it --rm -h rtty-soda -v .:/app/host nett/{{ project.name }}:{{ project.version }}
 
-% source ~/.soda/museum.env
-% soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
+source ~/.soda/museum.env
+soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
 {{ "
 set -a
 . docker/museum.env
 soda genkey | tee docs/173-закрытый | soda pubkey - | tee docs/173-публичный
 " | trim | shell | trim }}
-% soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
+soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
 {{ "
 set -a
 . docker/museum.env
 soda genkey | tee docs/305-закрытый | soda pubkey - | tee docs/305-публичный
 " | trim | shell | trim }}
 
-% cat телеграмма
+cat телеграмма
 {{ "cat docs/телеграмма" | shell | trim }}
 
-% soda e 173-закрытый 305-публичный телеграмма -v
+soda e 173-закрытый 305-публичный телеграмма -v
 {{ "
 set -a
 . docker/museum.env
