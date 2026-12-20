@@ -1,4 +1,6 @@
 import string
+import re
+from re import Pattern
 from typing import ClassVar
 
 from gmpy2 import mpz
@@ -10,6 +12,7 @@ class EncoderBase:
     alphabet: ClassVar[str]
     base: ClassVar[int]
     zero: ClassVar[str]
+    valid_pattern: ClassVar[Pattern[str]]
     to_gmp_table: ClassVar[dict[int, int]]
     from_gmp_table: ClassVar[dict[int, int]]
 
@@ -24,6 +27,7 @@ class EncoderBase:
             raise ValueError("Duplicate symbols in alphabet")
 
         cls.zero = cls.alphabet[0]
+        cls.valid_pattern = re.compile(f"[{re.escape(cls.alphabet)}]*")
 
         if cls.base <= 36:
             gmp_alpha = string.digits + string.ascii_lowercase
@@ -62,7 +66,7 @@ class EncoderBase:
     def decode_data(cls, data: bytes) -> bytes:
         data_str = data.decode("utf-8", errors="strict")
 
-        if not set(data_str).issubset(cls.alphabet):
+        if cls.valid_pattern.fullmatch(data_str) is None:
             raise ValueError("Invalid character")
 
         stripped = data_str.lstrip(cls.zero)

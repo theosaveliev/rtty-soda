@@ -52,10 +52,11 @@ class FixedFormatter:
                 dest[di] = newline if i % groups_per_line == 0 else space
                 di += 1
 
-            size = min(group_size, len(data) - si)
-            dest[di : di + size] = source[si : si + size]
-
-            si += size
-            di += size
+            if i < group_count - 1:
+                dest[di : di + group_size] = source[si : si + group_size]
+                si += group_size
+                di += group_size
+            else:
+                dest[di:] = source[si:]
 
         return dest

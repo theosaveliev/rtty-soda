@@ -71,10 +71,8 @@ def encrypt_public_cmd(
     public_key = PublicKey(public_bytes)
 
     source = CliReader(message_file)
-    message = source.read_str() if text else source.read_bytes()
-
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
-    packed = codec.pack(message)
+    packed = codec.pack(source.read_str() if text else source.read_bytes())
 
     data = public.encrypt(private_key, public_key, packed.data)
 
@@ -119,10 +117,8 @@ def encrypt_secret_cmd(
         secret_key = unprotect(secret_key, key_passphrase)
 
     source = CliReader(message_file)
-    message = source.read_str() if text else source.read_bytes()
-
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
-    packed = codec.pack(message)
+    packed = codec.pack(source.read_str() if text else source.read_bytes())
 
     data = secret.encrypt(secret_key, packed.data)
 
@@ -162,10 +158,8 @@ def encrypt_password_cmd(
     secret_key = kdf.kdf(password_bytes, KDF_PROFILES[kdf_profile])
 
     source = CliReader(message_file)
-    message = source.read_str() if text else source.read_bytes()
-
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
-    packed = codec.pack(message)
+    packed = codec.pack(source.read_str() if text else source.read_bytes())
 
     data = secret.encrypt(secret_key, packed.data)
 

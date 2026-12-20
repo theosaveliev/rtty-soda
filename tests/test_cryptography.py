@@ -37,7 +37,7 @@ def test_public() -> None:
 
 def test_secret() -> None:
     key = bytes(range(32))
-    wrong_key = bytes(range(64))
+    wrong_key = bytes(reversed(range(32)))
 
     encrypted = secret.encrypt(key, MESSAGE)
     corrupted = encrypted[:-1] + bytes([encrypted[-1] ^ 1])
