@@ -1,7 +1,6 @@
 import click
 from click_aliases import ClickAliasedGroup
 
-from .encoding_cmd import encode_cmd
 from .encryption_cmd import (
     decrypt_password_cmd,
     decrypt_public_cmd,
@@ -39,7 +38,6 @@ cli.add_command(decrypt_secret_cmd, aliases=["ds"])
 cli.add_command(decrypt_password_cmd, aliases=["dp"])
 
 cli.add_command(google_auth_cmd, aliases=["ga"])
-cli.add_command(encode_cmd)
 
 cli.add_command(encodings_cmd)
 cli.add_command(compression_cmd)

@@ -30,21 +30,28 @@ def write_encoded(
     verbose: bool = False,
     plaintext_len: int = 0,
 ) -> None:
-    if encoder is not None:
-        data = encoder.encode(data)
+    if encoder is None:
+        dest.write_bytes(data)
+        return
 
-        if fixed is not None:
-            formatted = fixed.format(data, encoder.bytes_per_symbol)
-            dest.write_bytes(formatted.data)
+    data = encoder.encode(data)
 
-            if verbose:
-                dest.write_diag(f"Length: {formatted.length}")
-                dest.write_diag(f"Groups: {formatted.groups}")
+    if fixed is None:
+        output_len = len(data) // encoder.bytes_per_symbol
+        output_groups = 0
+        dest.write_bytes(data)
+    else:
+        formatted = fixed.format(data, encoder.bytes_per_symbol)
+        output_len = formatted.length
+        output_groups = formatted.groups
+        dest.write_bytes(formatted.data)
 
-                if plaintext_len:
-                    overhead = (formatted.length - plaintext_len) / plaintext_len
-                    dest.write_diag(f"Overhead: {overhead:.0%}")
+    if not verbose:
+        return
 
-            return
+    dest.write_diag(f"Length: {output_len}")
+    dest.write_diag(f"Groups: {output_groups}")
 
-    dest.write_bytes(data)
+    if plaintext_len:
+        overhead = (output_len - plaintext_len) / plaintext_len
+        dest.write_diag(f"Overhead: {overhead:.0%}")

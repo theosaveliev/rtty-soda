@@ -10,6 +10,7 @@ __all__ = ["CliWriter"]
 class CliWriter(Writer):
     def __init__(self, target: Path | None) -> None:
         self.target = target if isinstance(target, Path) else "-"
+        self.tty_cursor_fix = True
 
         if isinstance(target, Path) and target.exists():
             click.confirm(
@@ -27,4 +28,8 @@ class CliWriter(Writer):
             click.echo(data, file=fd, nl=False)
 
     def write_diag(self, message: str) -> None:
+        if self.target == "-" and self.tty_cursor_fix:
+            click.echo(err=True)
+            self.tty_cursor_fix = False
+
         click.echo(message, err=True)

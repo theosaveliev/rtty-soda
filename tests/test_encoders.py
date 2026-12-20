@@ -12,6 +12,7 @@ ONE_HUNDRED = [
     ("base32", b"MQ======"),
     ("base36", b"2S"),
     ("base64", b"ZA=="),
+    ("base85", b"WB"),
 ]
 
 ROUND_TRIP = [
@@ -34,6 +35,7 @@ BYTES_PER_SYMBOL = [
     ("base32", 1),
     ("base36", 1),
     ("base64", 1),
+    ("base85", 1),
 ]
 
 

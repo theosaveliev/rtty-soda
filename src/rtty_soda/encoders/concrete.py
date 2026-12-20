@@ -1,4 +1,5 @@
 import base64
+import binascii
 import string
 from typing import ClassVar
 
@@ -84,6 +85,18 @@ class Base64Encoder(Encoder):
         return base64.b64decode(data)
 
 
+class Base85Encoder(Encoder):
+    bytes_per_symbol: ClassVar[int] = 1
+
+    @staticmethod
+    def encode(data: bytes) -> bytes:
+        return binascii.b2a_base85(data)
+
+    @staticmethod
+    def decode(data: bytes) -> bytes:
+        return binascii.a2b_base85(data)
+
+
 ENCODERS: dict[str, Encoder | None] = {
     "base10": Base10Encoder(),
     "base26": Base26Encoder(),
@@ -91,5 +104,6 @@ ENCODERS: dict[str, Encoder | None] = {
     "base32": Base32Encoder(),
     "base36": Base36Encoder(),
     "base64": Base64Encoder(),
+    "base85": Base85Encoder(),
     "binary": None,
 }

@@ -9,12 +9,12 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 - Secret key encryption (XSalsa20-Poly1305)
 - Key derivation (Argon2id-Blake2b)
 - Text compression:
-  - brotli (Brotli, best ratio, default)
-  - zstd (Zstandard, fast, good ratio)
-  - zlib (Deflate, used by gzip)
-  - bz2 (Bzip2, used in tar.bz2)
-  - lzma (LZMA, good ratio on large data)
-  - raw (No compression, improves security)
+  - brotli (Brotli)
+  - zstd (Zstandard)
+  - zlib (Deflate)
+  - bz2 (Bzip2)
+  - lzma (LZMA)
+  - raw (No compression)
 - Custom encodings:
   - base10 (Decimal)
   - base26 (Latin)
@@ -22,6 +22,7 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
   - base32 (RFC 4648)
   - base36 (Latin with digits)
   - base64 (RFC 4648)
+  - base85 (RFC 1924)
   - binary (Raw bytes)
 
 
@@ -58,19 +59,18 @@ Options:
   -h, --help  Show this message and exit.
 
 Commands:
-  compression            List supported compression libs.
+  compression            List compression libs.
   decrypt-password (dp)  Decrypt message (password).
   decrypt-public (d)     Decrypt message (public).
   decrypt-secret (ds)    Decrypt message (secret).
-  encode                 Encode file.
-  encodings              List supported encodings.
+  encodings              List encodings.
   encrypt-password (ep)  Encrypt message (password).
   encrypt-public (e)     Encrypt message (public).
   encrypt-secret (es)    Encrypt message (secret).
   genkey                 Generate private/secret key.
   google-auth (ga)       Google Authenticator TOTP.
   kdf                    Key derivation function.
-  kdf-profiles           List supported KDF profiles.
+  kdf-profiles           List KDF profiles.
   pubkey                 Get public key.
 ```
 
@@ -83,10 +83,10 @@ are equivalent.
 
 ```
 % soda genkey | tee alice | soda pubkey - | tee alice_pub
-6lMO5Tw1hgH12ikzTdk1ceeST0urMWE+FDlv61VSjGE=
+nGwOg81hJdO6OWqhgGx7Jfcb3Ljd+NZ4wK6Tzl7k0zc=
 
 % soda genkey | tee bob | soda pubkey - | tee bob_pub
-C52psoEp16lYSOfA8RPBBiIUtr6kDfJpKRuq4zwrmWo=
++U7tji88+t/M+uD/WaducicZSWd22jDSzBt92TPSTyU=
 
 % soda genkey -h
 Usage: soda genkey [OPTIONS]
@@ -99,7 +99,6 @@ Options:
   -o, --output-file FILE     Write output to file.
   -g, --group-len INTEGER    [default: 0]
   --line-len INTEGER         [default: 80]
-  --padding INTEGER          [default: 0]
   -v, --verbose              Show verbose output.
   -h, --help                 Show this message and exit.
 ```
@@ -116,7 +115,7 @@ The first telegraph key was invented by Alfred Vail, an associate of Samuel Mors
 (c) Wikipedia
 
 % soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
-aUicUy9GkWsRn08hWrSNHhyndlRSebkkTduUWxAZby3AEpNZvA+E7i0jYyg4V+C8pufcUi9L3WIx1P/2
+lrG31kak167K8mccKaXfNvTBEJX2sqfMfkzTJMSuUkXCGGiAMVSdC1D8Sa+IOncFqSHfGhGQCKmgR/hw
 
 % soda encrypt-public -h
 Usage: soda encrypt-public [OPTIONS] PRIVATE_KEY_FILE PUBLIC_KEY_FILE
@@ -134,8 +133,6 @@ Options:
   -o, --output-file FILE         Write output to file.
   -g, --group-len INTEGER        [default: 0]
   --line-len INTEGER             [default: 80]
-  --padding INTEGER              [default: 0]
-  --short-nonce                  Use a 12-byte nonce instead of 24.
   -v, --verbose                  Show verbose output.
   -h, --help                     Show this message and exit.
 ```
@@ -164,8 +161,8 @@ Alice and Bob share a key for symmetric encryption:
 Another day, they share a password:
 
 ```
-% echo qwerty | soda encrypt-password - message -p interactive -o encrypted
-% echo qwerty | soda decrypt-password - encrypted -p interactive -o message
+% printf '%s' qwerty | soda encrypt-password - message -p interactive -o encrypted
+% printf '%s' qwerty | soda decrypt-password - encrypted -p interactive -o message
 ```
 
 
@@ -188,7 +185,7 @@ No metadata is stored or asked of the user to keep the interface simple.
 The trade-off is that password strength is critical.
 
 ```
-% echo qwerty | soda kdf - -p interactive
+% printf '%s' qwerty | soda kdf - -p interactive
 HqbvUXflAG+no3YS9njezZ3leyr8IwERAyeNoG2l41U=
 
 % soda kdf -h
@@ -203,7 +200,6 @@ Options:
   -o, --output-file FILE     Write output to file.
   -g, --group-len INTEGER    [default: 0]
   --line-len INTEGER         [default: 80]
-  --padding INTEGER          [default: 0]
   -v, --verbose              Show verbose output.
   -h, --help                 Show this message and exit.
 ```
@@ -223,35 +219,29 @@ That works as follows:
 
 ```
 % soda es shared message -t -v -c brotli > /dev/null
-Plaintext: 238
-Ciphertext: 216
-Overhead: 0.908
-Groups: 1
+Length: 216
+Groups: 0
+Overhead: -9%
 % soda es shared message -t -v -c zstd > /dev/null
-Plaintext: 238
-Ciphertext: 276
-Overhead: 1.160
-Groups: 1
+Length: 276
+Groups: 0
+Overhead: 16%
 % soda es shared message -t -v -c zlib > /dev/null
-Plaintext: 238
-Ciphertext: 280
-Overhead: 1.176
-Groups: 1
+Length: 280
+Groups: 0
+Overhead: 18%
 % soda es shared message -t -v -c bz2 > /dev/null
-Plaintext: 238
-Ciphertext: 336
-Overhead: 1.412
-Groups: 1
+Length: 336
+Groups: 0
+Overhead: 41%
 % soda es shared message -t -v -c lzma > /dev/null
-Plaintext: 238
-Ciphertext: 320
-Overhead: 1.345
-Groups: 1
+Length: 320
+Groups: 0
+Overhead: 34%
 % soda es shared message -t -v -c raw > /dev/null
-Plaintext: 238
-Ciphertext: 372
-Overhead: 1.563
-Groups: 1
+Length: 372
+Groups: 0
+Overhead: 56%
 ```
 
 
@@ -261,10 +251,10 @@ The rtty-soda supports various encodings:
 
 ```
 % soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
-48U4O LCLJB KUCZH 7OV4V 6T8S7 Y6JID B2P5L OGUY3 OWM1C MYDZ4 4C6K3 AMWBP OI8UP
-ARJMY ZQFTM 3PG1C CL8LO PGNEV 88YAL C84I5 AQ5DS CCB9C P2I3T M1ENC B7UVP LWIO0
-29G1Q NON6Q 7DJ39 25687 V5G61 8MW7M LXQI7 NZBNM JODFC 1EP01 VEM9L SUWWF 7853O
-CSZ91 DWJHO XJ1SZ EN4QB WP4EQ ZKKAZ PNXMC F1PP4 VZ9EV CJUKY UGF
+2EVOZ OTVMQ JKFWS 1XVMX W605U R94CH 041VD OSZ92 G1ZBE HGQO0 ZKXV7 NUF2F JM20S
+1WDM2 IZE20 Q05U9 N2E9E SMCGF F1ZHC C33YH DQM4V 3RX5A BP79E DWUD4 TYGM8 NOZC3
+3ZCK6 NB1A9 DXN18 OHSR9 AYCE5 EE7Y6 QWA47 FEUF3 PU16M H3TVQ N97W8 ZWNF2 9QDB8
+3KKQ9 8A5QP 7GUNX 37FDG FCCFE FL2M6 J7KWD NA191 1T64M 7CHCB 06S
 ```
 
 
@@ -282,8 +272,6 @@ SODA_COMPRESSION=brotli
 SODA_KDF_PROFILE=sensitive
 SODA_GROUP_LEN=0
 SODA_LINE_LEN=0
-SODA_PADDING=0
-SODA_SHORT_NONCE=0
 SODA_VERBOSE=0
 ```
 
@@ -301,9 +289,15 @@ encrypted or decrypted using the same parameters as the following command:
 
 ## Alternative usage
 
+- Password source
+  ```
+  % printf '%s' "A line from a book or a poem" | soda kdf - -e base85 -p interactive
+  xQYQK*c#8qPv80f^sL=b+r^8p@ohvML)(11JO-S}
+  ```
+
 - WireGuard keyer
   ```
-  % echo "A line from a book or a poem" | soda kdf - -p interactive -o privkey
+  % printf '%s' "A line from a book or a poem" | soda kdf - -p interactive -o privkey
   % cat privkey
   uIoBJdgaz8ZP3/n/9KzdUNvFi7DxbUQdQ9t8ujwGnMk=
   % soda pubkey privkey
@@ -314,10 +308,10 @@ encrypted or decrypted using the same parameters as the following command:
 
 - Secure storage
   ```
-  % echo "A remarkable example of misplaced confidence" > sensitive_data
-  % echo "Blessed with opinions, cursed with thought" > data_password
+  % printf '%s' "A remarkable example of misplaced confidence" > sensitive_data
+  % printf '%s' "Blessed with opinions, cursed with thought" > data_password
   % soda ep data_password sensitive_data -e binary -p interactive -o encrypted_data
-  % echo "Too serious to be wise" > offset_password
+  % printf '%s' "Too serious to be wise" > offset_password
   % soda kdf offset_password -e base10 -p interactive -g 10 | head -1
   6174465709 4962164854 2541023297 3274271197 5950333784 2118297875 9632383288
   % sudo dd if=./encrypted_data of=/dev/sdb1 bs=1 seek=6174465709
@@ -331,9 +325,9 @@ encrypted or decrypted using the same parameters as the following command:
 - Google Authenticator keyer
   ```
   % soda genkey -e base32 | tee totp_key
-  IFZ4GYNZ7CWP2JQBLDLAHRVJUPII4HGLW2HMFJCJ6EDP44FMEP7Q====
+  4AI7ZRFDS3CV62A3USJIB7RTHUFFTZ6A2PDMVF53APQSDTBA7OXQ====
   % soda google-auth totp_key
-  910 656 (expires in 5s)
+  706 311 (expires in 27s)
   ```
 
 
@@ -346,9 +340,9 @@ https://asciinema.org/a/1272454
 
 % source ~/.soda/museum.env
 % soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
-ЗЧОДЩ ЦАЫЩЬ ЧИБДЭ ЧОЦДР ГЙЮТД АМЬЮЕ НФРВФ ГТЗЫЧ МЦЙДЯ ПЦЧЫШ ШН
+ДЭЕТИ ЫГХЭЫ ЙЧАЧГ ЖЧЬЭЕ ФЩТРЗ ЦМОЯЦ ТДЧПЧ МФЦЩР ЧЧЗЬЮ ССХЯЙ ЩД
 % soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
-ЗПАЗЛ РИДЧЧ ПДЛШН БЗЫИШ ЩЧИЬУ ЖБСУБ БПБХЖ ЮБЮАВ ЦМПШЦ БЦЫСН ШР
+ЖЦМАЫ ЧТДГР ПЯМЕЮ ОИШЙВ ЫЧЙМБ СЖПХЬ ЛБМГС ВЧЮЬХ БФЭЮХ ЭГГХУ КЙ
 
 % cat телеграмма
 Телетайп — стартстопный приёмно-передающий телеграфный аппарат с клавиатурой
@@ -359,18 +353,17 @@ https://asciinema.org/a/1272454
 (c) Wikipedia
 
 % soda e 173-закрытый 305-публичный телеграмма -v
-ЕМИГА ЩЧВЬЙ САЦЦШ ИАЦЭЕ КЦГУЛ СЬЛБГ ТПСФБ РФАЧУ ЯЛЗПП СУШГО ЩУТТА
-КРГНЫ РПЧУЛ ОЖОАУ ЩЧЯЬД ЧЙЦЗГ ЮККЬЬ ХЩММЦ ХЙКОГ НРНРЕ ТФКЯЭ ЮФЭЩЩ
-УЕГТФ ТШХПЮ ИШЭРП ЮБДГЩ ШУЧРР РДИПР ДЛЯБМ СРШЖН ЖПИЩЛ ШМПЦН ДЖЧЫЛ
-ЩЫХЖЙ ОМЗУП БТИУЕ ЧШНДП ЮИКЭЬ ИУЛЖК МБШЖЮ ГГБДЧ ГБИШТ ЫИСЦЕ ПУЛЖЬ
-ББОЬД ВЛСЦЕ ЦЬЕЫЛ ТЭОФГ РЕАПВ ЗЫМВЩ ЦЭЧИХ БЧТКЛ ЧЯЕАШ ЖНОЙЖ ЕЮЫЕМ
-ШЧОМО ЭЮЕПР ЧТОЮБ ЯЙФЙИ НЭБИЯ ЮЦСЭУ ЮЗЬЗА ХЛКРХ ДЦЮПЗ МХЬЫШ ИОЩАО
-АОТТУ ЦЬЗЩЩ ОШЕШЬ АДШНГ ЦГЧЩТ ЛВСЧЛ ЮТЙСЦ ЗШХЫВ ЖЖПЗЩ ЧВЙЗЭ ЯЭЙЕУ
-РИЖХФ ЕШЮЧЫ ФЦЬЛ
-Plaintext: 302
-Ciphertext: 399
-Overhead: 1.321
-Groups: 80
+ЖКСАЛ ПЭЧУЦ ЮАЮУИ ВЬЭЛБ ЬЦРЕО ПЫЖЙЗ ТЗЫБР УСГЫЮ ЬЕЗЭЩ НЙЗМЦ ЧЮСХБ
+ЮЦРЭП ШФЙАЦ ЯЛТЫЙ ЯЫЫЧЖ МХВГГ ЭЗДУУ МЭЯЫЙ БИЙЙЗ ЦВНЩМ ЧЬШИЗ ЫЙФЛВ
+БЗБВФ ЩРАЖЦ ЦЛЛЬЬ ЫПУГМ МЮТЫУ УЦУПН ИБТВД МНПЧЮ ЕНРСВ КПИНЧ КЛРЕЫ
+НЯАШК ШЦТЛУ ГПЮГЦ ЖЮХПЖ ВЩЫЫЭ ЙПЛКО ЫЗЬЧЧ ЕЧВДЗ НТЮТП НЗВНЗ ЮФКБЦ
+КТГЩС ЙЮЫЯЯ КЖБГБ ДЯТЧЙ ЛЕУЕК ЗТФИН ТФЧЬВ ЧКЫНО ЛЭЯСК ЯКУЫО АВУСУ
+ЫКЮМС ЩПФИР ШЭЗЗА ЫАКЬТ СЛУФТ СХДОБ ЯБЕЕР ХФБАБ ХАЬЧВ ЩЖСЧЩ ГГИОЫ
+ЕАЬХЕ ШШЛУМ АМЭЙЦ ОИЭЛИ ЩЕДМЕ НЙИЬТ ЭСУОТ АМСПУ КПУИЗ ГЫЫБП ВАЩЛУ
+КПВШС УЭХАГ РМЛПМ ГЗЛВД МРПЭЮ ЛМБЭХ ЮЯЛ
+Length: 418
+Groups: 84
+Overhead: 38%
 ```
 
 
@@ -378,14 +371,3 @@ Groups: 80
 
 During the initial development (versions prior to 1.0.0),
 I can break backwards compatibility.
-
-
-## Profiling
-
-See [the profiling guide](docs/profiling.md) for CPU and memory profiling with Memray, cProfile, and py-spy.
-
-## Releases
-
-This project follows a rolling release cycle.
-Each version bump represents where I completed a full test cycle.
-When testing passes successfully, I commit and release - so every release is a verified stable point.

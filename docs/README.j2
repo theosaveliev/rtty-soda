@@ -22,6 +22,7 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
   - base32 (RFC 4648)
   - base36 (Latin with digits)
   - base64 (RFC 4648)
+  - base85 (RFC 1924)
   - binary (Raw bytes)
 
 
@@ -113,12 +114,12 @@ Alice and Bob share a key for symmetric encryption:
 Another day, they share a password:
 
 ```
-% echo qwerty | soda encrypt-password - message -p interactive -o encrypted
+% printf '%s' qwerty | soda encrypt-password - message -p interactive -o encrypted
 {% set _ = "rm docs/encrypted_password" | shell -%}
-{% set _ = "echo qwerty | soda encrypt-password - docs/message -p interactive -o docs/encrypted_password" | shell -%}
-% echo qwerty | soda decrypt-password - encrypted -p interactive -o message
+{% set _ = "printf '%s' qwerty | soda encrypt-password - docs/message -p interactive -o docs/encrypted_password" | shell -%}
+% printf '%s' qwerty | soda decrypt-password - encrypted -p interactive -o message
 {% set _ = "rm docs/message" | shell -%}
-{% set _ = "echo qwerty | soda decrypt-password - docs/encrypted_password -p interactive -o docs/message" | shell -%}
+{% set _ = "printf '%s' qwerty | soda decrypt-password - docs/encrypted_password -p interactive -o docs/message" | shell -%}
 {% set _ = "rm docs/encrypted_password" | shell -%}
 ```
 
@@ -142,8 +143,8 @@ No metadata is stored or asked of the user to keep the interface simple.
 The trade-off is that password strength is critical.
 
 ```
-% echo qwerty | soda kdf - -p interactive
-{{ "echo qwerty | soda kdf - -p interactive" | shell | trim }}
+% printf '%s' qwerty | soda kdf - -p interactive
+{{ "printf '%s' qwerty | soda kdf - -p interactive" | shell | trim }}
 
 % soda kdf -h
 {{ "soda kdf -h" | shell | trim }}
@@ -213,10 +214,16 @@ encrypted or decrypted using the same parameters as the following command:
 
 ## Alternative usage
 
+- Password source
+  ```
+  % printf '%s' "A line from a book or a poem" | soda kdf - -e base85 -p interactive
+  {{ 'printf "%s" "A line from a book or a poem" | soda kdf - -e base85 -p interactive' | shell | trim }}
+  ```
+
 - WireGuard keyer
   ```
-  % echo "A line from a book or a poem" | soda kdf - -p interactive -o privkey
-  {% set _ = 'echo "A line from a book or a poem" | soda kdf - -p interactive -o docs/privkey' | shell | trim -%}
+  % printf '%s' "A line from a book or a poem" | soda kdf - -p interactive -o privkey
+  {% set _ = 'printf "%s" "A line from a book or a poem" | soda kdf - -p interactive -o docs/privkey' | shell | trim -%}
   % cat privkey
   {{ "cat docs/privkey" | shell | trim }}
   % soda pubkey privkey
@@ -228,14 +235,14 @@ encrypted or decrypted using the same parameters as the following command:
 
 - Secure storage
   ```
-  % echo "A remarkable example of misplaced confidence" > sensitive_data
-  {% set _ = 'echo "A remarkable example of misplaced confidence" > docs/sensitive_data' | shell | trim -%}
-  % echo "Blessed with opinions, cursed with thought" > data_password
-  {% set _ = 'echo "Blessed with opinions, cursed with thought" > docs/data_password' | shell | trim -%}
+  % printf '%s' "A remarkable example of misplaced confidence" > sensitive_data
+  {% set _ = 'printf "%s" "A remarkable example of misplaced confidence" > docs/sensitive_data' | shell | trim -%}
+  % printf '%s' "Blessed with opinions, cursed with thought" > data_password
+  {% set _ = 'printf "%s" "Blessed with opinions, cursed with thought" > docs/data_password' | shell | trim -%}
   % soda ep data_password sensitive_data -e binary -p interactive -o encrypted_data
   {% set _ = 'yes | soda ep docs/data_password docs/sensitive_data -e binary -p interactive -o docs/encrypted_data' | shell | trim -%}
-  % echo "Too serious to be wise" > offset_password
-  {% set _ = 'echo "Too serious to be wise" > docs/offset_password' | shell | trim -%}
+  % printf '%s' "Too serious to be wise" > offset_password
+  {% set _ = 'printf "%s" "Too serious to be wise" > docs/offset_password' | shell | trim -%}
   % soda kdf offset_password -e base10 -p interactive -g 10 | head -1
   {{ "soda kdf docs/offset_password -e base10 -p interactive -g 10 | head -1" | shell | trim }}
   % sudo dd if=./encrypted_data of=/dev/sdb1 bs=1 seek=6174465709
