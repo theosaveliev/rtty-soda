@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+@pytest.mark.slow
 def test_kdf(password_file: Path, private_key_b64: str) -> None:
     runner = CliRunner()
     result = runner.invoke(
