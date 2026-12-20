@@ -158,7 +158,7 @@ The trade-off is that password strength is critical.
 That works as follows:
 1. The plaintext is prepared:
    - In binary mode (default), the message is read as bytes
-   - In text mode (`-t, --text`), the message is read as a string, stripped, and encoded with SCSU, reducing the size of Unicode messages by 15–50%
+   - In text mode (`-t, --text`), the message is read as a string and encoded with SCSU, reducing the size of Unicode messages by 15–50%
 2. The plaintext is compressed with the compression lib
 3. The 16-byte MAC and 24-byte nonce are added
 4. The result is encoded with Base64, which adds ~33% overhead

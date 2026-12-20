@@ -16,7 +16,14 @@ def test_kdf(password_file: Path, private_key_b64: str) -> None:
     runner = CliRunner()
     result = runner.invoke(
         cli,
-        ["kdf", "--encoding", "base64", "--profile", "interactive", str(password_file)],
+        [
+            "kdf",
+            "--encoding",
+            "base64",
+            "--profile",
+            "interactive",
+            str(password_file),
+        ],
     )
 
     assert result.exit_code == 0, result.output

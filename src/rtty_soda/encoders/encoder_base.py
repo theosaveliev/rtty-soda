@@ -7,6 +7,10 @@ from gmpy2 import mpz
 
 __all__ = ["EncoderBase"]
 
+MIN_BASE = 2
+MAX_BASE = 62
+MAX_CASE_INSENSITIVE_BASE = 36
+
 
 class EncoderBase:
     alphabet: ClassVar[str]
@@ -20,8 +24,8 @@ class EncoderBase:
         super().__init_subclass__(**kwargs)
         cls.base = len(cls.alphabet)
 
-        if cls.base < 2 or cls.base > 62:
-            raise ValueError("Base must be 2-62")
+        if cls.base < MIN_BASE or cls.base > MAX_BASE:
+            raise ValueError(f"Base must be {MIN_BASE}-{MAX_BASE}")
 
         if len(set(cls.alphabet)) != cls.base:
             raise ValueError("Duplicate symbols in alphabet")
@@ -31,10 +35,12 @@ class EncoderBase:
             f"({re.escape(cls.zero)}*)[{re.escape(cls.alphabet)}]*"
         )
 
-        if cls.base <= 36:
+        if cls.base <= MAX_CASE_INSENSITIVE_BASE:
             gmp_alpha = string.digits + string.ascii_lowercase
         else:
-            gmp_alpha = string.digits + string.ascii_uppercase + string.ascii_lowercase
+            gmp_alpha = (
+                string.digits + string.ascii_uppercase + string.ascii_lowercase
+            )
 
         gmp_alpha = gmp_alpha[: cls.base]
         cls.to_gmp_table = str.maketrans(cls.alphabet, gmp_alpha)

@@ -24,7 +24,9 @@ def test_pack_unpack(text_mode: bool, compression: str) -> None:
     assert packed.plaintext_length == len(message)
 
     unarchiver = UNARCHIVERS[compression]
-    uncompressed = unarchiver(packed.data) if unarchiver is not None else packed.data
+    uncompressed = (
+        unarchiver(packed.data) if unarchiver is not None else packed.data
+    )
     expected = scsu_encode(TEXT_MESSAGE) if text_mode else BINARY_MESSAGE
 
     if compression != "raw":

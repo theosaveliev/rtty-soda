@@ -26,7 +26,12 @@ ROUND_TRIP = [
     bytes(range(256)),
 ]
 
-INVALID = [("base10", b"A"), ("base26", b"0"), ("base31", b"A"), ("base36", b"@")]
+INVALID = [
+    ("base10", b"A"),
+    ("base26", b"0"),
+    ("base31", b"A"),
+    ("base36", b"@"),
+]
 
 BYTES_PER_SYMBOL = [
     ("base10", 1),

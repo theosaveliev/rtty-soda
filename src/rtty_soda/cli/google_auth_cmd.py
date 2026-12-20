@@ -20,7 +20,8 @@ def google_auth_cmd(key_file: Path) -> None:
 
     Key must be Base32-encoded.
 
-    When importing the key into Google Authenticator, strip the trailing '=' characters.
+    When importing the key into Google Authenticator, strip the trailing '='
+    characters.
     """
     key = CliReader(key_file).read_str()
     totp = GoogleAuthenticator(key)

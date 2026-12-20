@@ -81,7 +81,9 @@ def test_write_encoded_formatted(
     write_encoded(b"ABCDEFG", dest, encoder, fixed, verbose, plaintext_len)
 
     assert write_bytes.call_args_list == [call(b"50V6 653S\nJ0N")]
-    assert write_diag.call_args_list == [call(message) for message in diag_output]
+    assert write_diag.call_args_list == [
+        call(message) for message in diag_output
+    ]
 
 
 def test_write_encoded_uses_bytes_per_symbol() -> None:

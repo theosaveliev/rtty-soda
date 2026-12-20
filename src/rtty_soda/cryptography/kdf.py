@@ -22,12 +22,12 @@ KDF_PROFILES: dict[str, KdfProfile] = {
     "sensitive": (OPSLIMIT_SENSITIVE, MEMLIMIT_SENSITIVE),
 }
 
-SALT_MOD = b"""And here I solemnly protest I have no intention to vilify or asperse any
-one; for though everything is copied from the book of nature, and scarce a character or
-action produced which I have not taken from my own observations or experience; yet I
-have used the utmost care to obscure the persons by such different circumstances,
-degrees, and colors, that it will be impossible to guess at them with any degree of
-certainty;
+SALT_MOD = b"""And here I solemnly protest I have no intention to vilify or
+asperse any one; for though everything is copied from the book of nature, and
+scarce a character or action produced which I have not taken from my own
+observations or experience; yet I have used the utmost care to obscure the
+persons by such different circumstances, degrees, and colors, that it will be
+impossible to guess at them with any degree of certainty;
 (c) Henry Fielding
 """
 

@@ -90,11 +90,13 @@ class Base85Encoder(Encoder):
 
     @staticmethod
     def encode(data: bytes) -> bytes:
-        return binascii.b2a_base85(data)
+        return binascii.b2a_base85(data, alphabet=binascii.BASE85_ALPHABET)
 
     @staticmethod
     def decode(data: bytes) -> bytes:
-        return binascii.a2b_base85(data)
+        return binascii.a2b_base85(
+            data, alphabet=binascii.BASE85_ALPHABET, canonical=True
+        )
 
 
 ENCODERS: dict[str, Encoder | None] = {

@@ -1,4 +1,4 @@
-line-length = 88
+line-length = 80
 target-version = "py315"
 
 [lint]
@@ -25,7 +25,6 @@ select = [
     "PT",
     "PTH",
     "PYI",
-    "Q",
     "RET",
     "RUF",
     "S",
@@ -41,8 +40,8 @@ select = [
 ]
 
 ignore = [
-    "B010",
     "COM812",
+    "COM819",
     "D100",
     "D101",
     "D102",
@@ -50,23 +49,27 @@ ignore = [
     "D104",
     "D105",
     "D107",
-    "D203",
-    "D213",
-    "PLR0913",
-    "PLR0917",
-    "PLR2004",
-    "PTH123",
-    "UP046",
-    "UP047",
 ]
 
 [lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "INP001", "RUF001"]
+"tests/**" = [
+    "INP001", 
+    "PLR0913",
+    "PLR0917",
+    "PLR2004",
+    "RUF001",
+    "S101", 
+    "S105", 
+]
 
-[lint.isort]
-split-on-trailing-comma = false
+"src/rtty_soda/cli/**" = [
+    "PLR0913",
+    "PLR0917",
+]
+
+[lint.pydocstyle]
+convention = "google"
 
 [format]
 quote-style = "double"
 indent-style = "space"
-skip-magic-trailing-comma = true

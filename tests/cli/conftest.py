@@ -32,7 +32,7 @@ def password_file(password: str, tmp_path: Path) -> Path:
 
 @pytest.fixture
 def private_key_b64() -> str:
-    """Return the private key derived from the password with interactive profile."""
+    """Return the private key derived from the password."""
     return "9Iv8Q3WcDiHvLRCyHRKZZ1GwDq2JMfYpqtvUHoJknVM="
 
 

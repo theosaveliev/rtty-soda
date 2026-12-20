@@ -82,7 +82,9 @@ def encrypt_public_cmd(
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len)
+    write_encoded(
+        data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len
+    )
 
 
 @command()
@@ -129,7 +131,9 @@ def encrypt_secret_cmd(
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len)
+    write_encoded(
+        data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len
+    )
 
 
 @command()
@@ -171,7 +175,9 @@ def encrypt_password_cmd(
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len)
+    write_encoded(
+        data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len
+    )
 
 
 @command()

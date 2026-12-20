@@ -1,24 +1,43 @@
 # syntax=docker/dockerfile:1
-FROM ubuntu:resolute
+FROM astral/uv:0.14.0-python3.15-trixie-slim
 
-RUN apt-get update -y \
-    && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends build-essential ca-certificates locales curl vim \
-    && rm -Rf /var/lib/apt/lists/* \
-    && locale-gen "en_US.UTF-8"
+ENV HOME=/home/app
+ENV LANG=en_US.UTF-8
+ENV UV_TLS_CA_STORE=bundled
 
-USER ubuntu:ubuntu
-WORKDIR /app
-ENV LANG="en_US.UTF-8"
-ENV HOME="/home/ubuntu"
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash \
+        locales \
+        passwd \
+        vim \
+    && printf 'en_US.UTF-8 UTF-8\n' > /etc/locale.gen \
+    && locale-gen \
+    && useradd \
+        --uid 1000 \
+        --user-group \
+        --create-home \
+        --home-dir "$HOME" \
+        --shell /bin/bash \
+        app \
+    && install -d "$HOME/.vim" "$HOME/.soda" \
+    && chown -R app:app "$HOME" \
+    && rm -rf /var/lib/apt/lists/*
 
-ADD --chown=ubuntu:ubuntu vimrc $HOME/.vim/vimrc
-ADD --chown=ubuntu:ubuntu museum.env $HOME/.soda/museum.env
-ADD --chown=ubuntu:ubuntu unset.sh $HOME/.soda/unset.sh
+WORKDIR /home/app
 
-ADD --chown=ubuntu:ubuntu https://astral.sh/uv/install.sh uv-installer.sh
-RUN sh uv-installer.sh && rm uv-installer.sh
-ENV PATH="/home/ubuntu/.local/bin/:$PATH"
+COPY --chown=app:app pyproject.toml uv.lock README.md ./
+COPY --chown=app:app src ./src
 
-RUN uv tool install --python 3.15 --no-cache "rtty-soda[cli]"
-RUN echo "set -a" >> $HOME/.bashrc
+COPY --chown=app:app docker/vimrc .vim/vimrc
+COPY --chown=app:app docker/museum.env .soda/museum.env
+COPY --chown=app:app docker/unset.sh .soda/unset.sh
+
+USER app:app
+
+RUN uv sync --locked --no-dev --extra cli --no-editable \
+    && printf '\nset -a\n' >> "$HOME/.bashrc"
+
+ENV PATH="/home/app/.venv/bin:$PATH"
+
+CMD ["/bin/bash"]

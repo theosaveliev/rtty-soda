@@ -22,7 +22,8 @@ def read_encoded(source: Reader, encoder: Encoder | None = None) -> bytes:
     return encoder.decode(data)
 
 
-def write_encoded(
+# This function orchestrates all IO (encoding, formatting and diagnostics)
+def write_encoded(  # noqa: PLR0913, PLR0917
     data: bytes,
     dest: Writer,
     encoder: Encoder | None = None,

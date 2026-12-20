@@ -63,7 +63,12 @@ def test_encrypt_secret(
 
     result = runner.invoke(
         cli,
-        ["decrypt-secret", str(private_key_b64_file), str(encrypted_file), *options],
+        [
+            "decrypt-secret",
+            str(private_key_b64_file),
+            str(encrypted_file),
+            *options,
+        ],
     )
 
     assert result.exit_code == 0, result.output

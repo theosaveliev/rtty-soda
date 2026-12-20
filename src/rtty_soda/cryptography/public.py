@@ -10,7 +10,9 @@ if TYPE_CHECKING:
 __all__ = ["decrypt", "encrypt"]
 
 
-def encrypt(private: PrivateKey, public: PublicKey, data: bytes) -> EncryptedMessage:
+def encrypt(
+    private: PrivateKey, public: PublicKey, data: bytes
+) -> EncryptedMessage:
     box = Box(private_key=private, public_key=public)
     return box.encrypt(plaintext=data, encoder=RawEncoder)
 

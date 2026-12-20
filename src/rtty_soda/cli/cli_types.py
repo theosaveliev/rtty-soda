@@ -24,12 +24,21 @@ class CliTypes:
     )
 
     OUT_PATH: ParamType[Path] = click.Path(
-        file_okay=True, dir_okay=False, writable=True, allow_dash=True, path_type=Path
+        file_okay=True,
+        dir_okay=False,
+        writable=True,
+        allow_dash=True,
+        path_type=Path,
     )
 
     KDF_PROFILE: ParamType[str] = click.Choice(
         KDF_PROFILES.keys(), case_sensitive=False
     )
 
-    ENCODING: ParamType[str] = click.Choice(ENCODERS.keys(), case_sensitive=False)
-    COMPRESSION: ParamType[str] = click.Choice(ARCHIVERS.keys(), case_sensitive=False)
+    ENCODING: ParamType[str] = click.Choice(
+        ENCODERS.keys(), case_sensitive=False
+    )
+
+    COMPRESSION: ParamType[str] = click.Choice(
+        ARCHIVERS.keys(), case_sensitive=False
+    )

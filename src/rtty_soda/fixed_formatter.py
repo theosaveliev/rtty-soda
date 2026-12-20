@@ -3,6 +3,9 @@ from typing import NamedTuple
 __all__ = ["FixedBytes", "FixedFormatter"]
 
 
+MIN_GROUPS_TO_SEPARATE = 2
+
+
 class FixedBytes(NamedTuple):
     data: bytes | bytearray
     length: int
@@ -25,13 +28,16 @@ class FixedFormatter:
 
         group_count = (length + self.group_len - 1) // self.group_len
 
-        if group_count < 2:
+        if group_count < MIN_GROUPS_TO_SEPARATE:
             return FixedBytes(data, length, group_count)
 
         group_size = self.group_len * bytes_per_symbol
         groups_per_line = (self.line_len + 1) // (self.group_len + 1)
 
-        formatted = self.split_groups(data, group_size, group_count, groups_per_line)
+        formatted = self.split_groups(
+            data, group_size, group_count, groups_per_line
+        )
+
         return FixedBytes(formatted, length, group_count)
 
     @staticmethod

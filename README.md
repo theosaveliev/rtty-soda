@@ -42,7 +42,7 @@ A PyNaCl frontend with custom encodings, compression, and key derivation.
 #### Docker
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.7.7
+% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.8.0
 ```
 
 
@@ -83,10 +83,10 @@ are equivalent.
 
 ```
 % soda genkey | tee alice | soda pubkey - | tee alice_pub
-nGwOg81hJdO6OWqhgGx7Jfcb3Ljd+NZ4wK6Tzl7k0zc=
+XbM3+KofB9VtSJ1banhC7amvk6zczPh/DsA+wdM/+yI=
 
 % soda genkey | tee bob | soda pubkey - | tee bob_pub
-+U7tji88+t/M+uD/WaducicZSWd22jDSzBt92TPSTyU=
+ME1uoYtVZiN4hzBpLBLmzsqGUQ2xDxfiAD7XIswbRFM=
 
 % soda genkey -h
 Usage: soda genkey [OPTIONS]
@@ -115,7 +115,7 @@ The first telegraph key was invented by Alfred Vail, an associate of Samuel Mors
 (c) Wikipedia
 
 % soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
-lrG31kak167K8mccKaXfNvTBEJX2sqfMfkzTJMSuUkXCGGiAMVSdC1D8Sa+IOncFqSHfGhGQCKmgR/hw
+giG5z07qEtEe+i1lWhqWRGevVEkp2EK+qlAykja3eJfioNxmHat714q55K6DHa+c5y9p1FTnmowDfzGm
 
 % soda encrypt-public -h
 Usage: soda encrypt-public [OPTIONS] PRIVATE_KEY_FILE PUBLIC_KEY_FILE
@@ -186,7 +186,7 @@ The trade-off is that password strength is critical.
 
 ```
 % printf '%s' qwerty | soda kdf - -p interactive
-HqbvUXflAG+no3YS9njezZ3leyr8IwERAyeNoG2l41U=
+nyrhtkkOR3q1UUR8dBloIwTDWsbgiE8r10MGg+xYnDc=
 
 % soda kdf -h
 Usage: soda kdf [OPTIONS] PASSWORD_FILE
@@ -212,7 +212,7 @@ Options:
 That works as follows:
 1. The plaintext is prepared:
    - In binary mode (default), the message is read as bytes
-   - In text mode (`-t, --text`), the message is read as a string, stripped, and encoded with SCSU, reducing the size of Unicode messages by 15–50%
+   - In text mode (`-t, --text`), the message is read as a string and encoded with SCSU, reducing the size of Unicode messages by 15–50%
 2. The plaintext is compressed with the compression lib
 3. The 16-byte MAC and 24-byte nonce are added
 4. The result is encoded with Base64, which adds ~33% overhead
@@ -221,27 +221,27 @@ That works as follows:
 % soda es shared message -t -v -c brotli > /dev/null
 Length: 216
 Groups: 0
-Overhead: -9%
+Overhead: -10%
 % soda es shared message -t -v -c zstd > /dev/null
 Length: 276
 Groups: 0
-Overhead: 16%
+Overhead: 15%
 % soda es shared message -t -v -c zlib > /dev/null
 Length: 280
 Groups: 0
-Overhead: 18%
+Overhead: 17%
 % soda es shared message -t -v -c bz2 > /dev/null
 Length: 336
 Groups: 0
-Overhead: 41%
+Overhead: 40%
 % soda es shared message -t -v -c lzma > /dev/null
-Length: 320
+Length: 324
 Groups: 0
-Overhead: 34%
+Overhead: 35%
 % soda es shared message -t -v -c raw > /dev/null
-Length: 372
+Length: 376
 Groups: 0
-Overhead: 56%
+Overhead: 57%
 ```
 
 
@@ -251,10 +251,10 @@ The rtty-soda supports various encodings:
 
 ```
 % soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
-2EVOZ OTVMQ JKFWS 1XVMX W605U R94CH 041VD OSZ92 G1ZBE HGQO0 ZKXV7 NUF2F JM20S
-1WDM2 IZE20 Q05U9 N2E9E SMCGF F1ZHC C33YH DQM4V 3RX5A BP79E DWUD4 TYGM8 NOZC3
-3ZCK6 NB1A9 DXN18 OHSR9 AYCE5 EE7Y6 QWA47 FEUF3 PU16M H3TVQ N97W8 ZWNF2 9QDB8
-3KKQ9 8A5QP 7GUNX 37FDG FCCFE FL2M6 J7KWD NA191 1T64M 7CHCB 06S
+AM8RW ZK2IY 4GM2A X7QXB DVM1B CKNJD P3O2V BMWSX D8FGN O12BO M3984 9O55V PLBUK
+AMS03 5QEMD N41EY 3BTR0 0RUD6 MS2W3 2Y934 OVZZF QSLBK EOBRD H7HA6 ZO3C7 VZEBM
+FU83G NOCXZ HWMD5 8IJEE QIQ5Z URLJP EXTL5 REK04 TIL1N TTUL7 CEOCN VQQZU 82HVR
+BM59V RDN97 J51C3 073E6 QCSQN 4TMF2 DDGXS SD0RX YFHPR 85OB0 NWO1D 4
 ```
 
 
@@ -292,16 +292,16 @@ encrypted or decrypted using the same parameters as the following command:
 - Password source
   ```
   % printf '%s' "A line from a book or a poem" | soda kdf - -e base85 -p interactive
-  xQYQK*c#8qPv80f^sL=b+r^8p@ohvML)(11JO-S}
+  m{>=`wYG?N@J=H1Ya|si#$%$D?>GH9q;`=|eO<+q
   ```
 
 - WireGuard keyer
   ```
   % printf '%s' "A line from a book or a poem" | soda kdf - -p interactive -o privkey
   % cat privkey
-  uIoBJdgaz8ZP3/n/9KzdUNvFi7DxbUQdQ9t8ujwGnMk=
+  mFhHwrW2iHfwTiL0ayQVMsZjopXvN/05pHaRUH1dxZM=
   % soda pubkey privkey
-  F2B674kXVcTznnRPWCVasx1miCT+yUtXQ3P5Ecee4zI=
+  PFFEXKSEMaO0HdFvHRxTmGI3WsKgokFtZx73Jjrd+l4=
   % cat privkey | wg pubkey
   F2B674kXVcTznnRPWCVasx1miCT+yUtXQ3P5Ecee4zI=
   ```
@@ -313,7 +313,7 @@ encrypted or decrypted using the same parameters as the following command:
   % soda ep data_password sensitive_data -e binary -p interactive -o encrypted_data
   % printf '%s' "Too serious to be wise" > offset_password
   % soda kdf offset_password -e base10 -p interactive -g 10 | head -1
-  6174465709 4962164854 2541023297 3274271197 5950333784 2118297875 9632383288
+  6723310142 5782734903 6826049947 3144110731 3379814072 9977180646 5380310211
   % sudo dd if=./encrypted_data of=/dev/sdb1 bs=1 seek=6174465709
   75+0 records in
   75+0 records out
@@ -325,9 +325,9 @@ encrypted or decrypted using the same parameters as the following command:
 - Google Authenticator keyer
   ```
   % soda genkey -e base32 | tee totp_key
-  4AI7ZRFDS3CV62A3USJIB7RTHUFFTZ6A2PDMVF53APQSDTBA7OXQ====
+  BSMJGJZGRH2YMMFFRIGLBZNZPDWMGNZYJJIYYWZIYESV2THBXS5Q====
   % soda google-auth totp_key
-  706 311 (expires in 27s)
+  409 022 (expires in 1s)
   ```
 
 
@@ -336,13 +336,13 @@ encrypted or decrypted using the same parameters as the following command:
 https://asciinema.org/a/1272454
 
 ```
-% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.7.7
+% docker run -it --rm -h rtty-soda -v .:/app/host nett/rtty-soda:0.8.0
 
 % source ~/.soda/museum.env
 % soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
-ДЭЕТИ ЫГХЭЫ ЙЧАЧГ ЖЧЬЭЕ ФЩТРЗ ЦМОЯЦ ТДЧПЧ МФЦЩР ЧЧЗЬЮ ССХЯЙ ЩД
+ЗОЩЧК НКФЧА ЙТАЮЙ ШКФИЖ КСГВК ГСЙЯК ЮЖЕЧФ БЙНЛО ЫЯСЮА НГСОП ИД
 % soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
-ЖЦМАЫ ЧТДГР ПЯМЕЮ ОИШЙВ ЫЧЙМБ СЖПХЬ ЛБМГС ВЧЮЬХ БФЭЮХ ЭГГХУ КЙ
+ДФПХУ АШНЙТ ЬЧЙФК ЩЦЛЮТ ЦЗЭОВ ПАЭЩК ЬАБЭЖ СМЗЫЕ АВЕКО ЕФЙЧЩ Я
 
 % cat телеграмма
 Телетайп — стартстопный приёмно-передающий телеграфный аппарат с клавиатурой
@@ -353,14 +353,14 @@ https://asciinema.org/a/1272454
 (c) Wikipedia
 
 % soda e 173-закрытый 305-публичный телеграмма -v
-ЖКСАЛ ПЭЧУЦ ЮАЮУИ ВЬЭЛБ ЬЦРЕО ПЫЖЙЗ ТЗЫБР УСГЫЮ ЬЕЗЭЩ НЙЗМЦ ЧЮСХБ
-ЮЦРЭП ШФЙАЦ ЯЛТЫЙ ЯЫЫЧЖ МХВГГ ЭЗДУУ МЭЯЫЙ БИЙЙЗ ЦВНЩМ ЧЬШИЗ ЫЙФЛВ
-БЗБВФ ЩРАЖЦ ЦЛЛЬЬ ЫПУГМ МЮТЫУ УЦУПН ИБТВД МНПЧЮ ЕНРСВ КПИНЧ КЛРЕЫ
-НЯАШК ШЦТЛУ ГПЮГЦ ЖЮХПЖ ВЩЫЫЭ ЙПЛКО ЫЗЬЧЧ ЕЧВДЗ НТЮТП НЗВНЗ ЮФКБЦ
-КТГЩС ЙЮЫЯЯ КЖБГБ ДЯТЧЙ ЛЕУЕК ЗТФИН ТФЧЬВ ЧКЫНО ЛЭЯСК ЯКУЫО АВУСУ
-ЫКЮМС ЩПФИР ШЭЗЗА ЫАКЬТ СЛУФТ СХДОБ ЯБЕЕР ХФБАБ ХАЬЧВ ЩЖСЧЩ ГГИОЫ
-ЕАЬХЕ ШШЛУМ АМЭЙЦ ОИЭЛИ ЩЕДМЕ НЙИЬТ ЭСУОТ АМСПУ КПУИЗ ГЫЫБП ВАЩЛУ
-КПВШС УЭХАГ РМЛПМ ГЗЛВД МРПЭЮ ЛМБЭХ ЮЯЛ
+ЛВМИЯ ЧДАЩЧ РДДОХ БРДЙУ ЖЖЕСК НХНФЛ РХЧЯТ ЖЦТЙР РЧХМК ЗЭСГЮ ОВДИК
+ХИКЮБ РТЦЖМ ЕВЛМЙ ДМШЕИ БЛПАЬ ОЙЧЬВ ЖЩЙФЮ ТБЯЧЫ ЗШАЖР ЙРЕШМ ЩШСЮС
+ГЩЙДЬ ЯЦДВЧ ЖЗТЙЮ СХОГФ БЭЩСФ ЕНАЯП ККАСЛ ЧШАХЗ ИПЮСЦ ЬСЮОФ БТЙЦЗ
+ФЖЮЙУ ЮЭСЮЬ ОЗЛЭЛ ЩЬХЮЖ ЫНАСЬ ЗФЭЩЬ ППНЗЖ ЗЭФЛЕ ВТЖЦН ЛЭРЮБ ЧРЕЕИ
+ЦБШУЦ ШЗСУШ РЬЯИИ ЙЧШОЖ ШЕЫПЮ ЗЖНКЕ ЛКЩЫС РЗБОЮ ЖЦАКЦ ЯРЕФР СГЙКМ
+ЦЫГБЙ ШАВЯЛ ЭЗРНЭ ЕРЕФЭ БФЭФВ ТЛПВК ЖЛЗМЧ ЯЦЗЫЯ СЙОГИ ЕАЩЭУ КЮВХЭ
+ТМШЕМ ФИЧЧА ЛНБВУ ЬЗКИЬ ЦЛШРК КЙВЙГ БЧЯЙП ЫУКЗШ ЬЮВИЧ МНПАЯ ЬЛДЬК
+БЩТЙЗ ЭЩРХТ УЦЯЕЙ ГЗЧОЖ НЛВШК ЭРКЖБ ТОЧ
 Length: 418
 Groups: 84
 Overhead: 38%

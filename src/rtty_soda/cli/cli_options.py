@@ -121,7 +121,11 @@ class CliOptions:
     @staticmethod
     def group_len(function: FC) -> FC:
         return option(
-            "--group-len", "-g", default=0, show_default=True, envvar="SODA_GROUP_LEN"
+            "--group-len",
+            "-g",
+            default=0,
+            show_default=True,
+            envvar="SODA_GROUP_LEN",
         )(function)
 
     @staticmethod
@@ -133,5 +137,8 @@ class CliOptions:
     @staticmethod
     def output_file(function: FC) -> FC:
         return option(
-            "--output-file", "-o", type=CliTypes.OUT_PATH, help="Write output to file."
+            "--output-file",
+            "-o",
+            type=CliTypes.OUT_PATH,
+            help="Write output to file.",
         )(function)

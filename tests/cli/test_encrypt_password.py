@@ -63,7 +63,8 @@ def test_encrypt_password(
         assert encrypted != plaintext
 
     result = runner.invoke(
-        cli, ["decrypt-password", str(password_file), str(encrypted_file), *options]
+        cli,
+        ["decrypt-password", str(password_file), str(encrypted_file), *options],
     )
 
     assert result.exit_code == 0, result.output

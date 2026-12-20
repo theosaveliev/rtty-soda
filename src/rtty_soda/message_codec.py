@@ -15,7 +15,10 @@ class PackedMessage(NamedTuple):
 
 class MessageCodec:
     def __init__(
-        self, text_mode: bool, archiver: Archiver | None, unarchiver: Archiver | None
+        self,
+        text_mode: bool,
+        archiver: Archiver | None,
+        unarchiver: Archiver | None,
     ) -> None:
         self.text_mode = text_mode
         self.archiver = archiver
