@@ -63,9 +63,9 @@ def test_hash_salt(password: bytes) -> None:
 @pytest.mark.parametrize(
     ("password", "expected"),
     [
-        (b"", b"5Sl5BBejwkOIpiWtuxmsPWdp4Xzh108lRuHix9yXhyg="),
-        (b"password", b"ZSsW4OVD9dQNRVJ9SbelXGKvhoDtJ5sttbmbI27kjl8="),
-        ("пароль".encode(), b"zEMNAUaAGF7FFJ2m0Y8kxNM74JtdAloQcBIVX9QNe1A="),
+        (b"", b"4SZm/GJb1qAysRkhgt46cGdYj/Bgf+SKqvKs8ZeugoM="),
+        (b"password", b"Mrx2179LZbFoAuSxAe0StC3TsyivNw17w1WKsS1pjhQ="),
+        ("пароль".encode(), b"IGcoG0VIavpDOh1aR5ajJ1wPSXBpXzvdOar++dBbVlQ="),
     ],
 )
 def test_kdf(password: bytes, expected: bytes) -> None:

@@ -83,10 +83,10 @@ are equivalent.
 
 ```
 % soda genkey | tee alice | soda pubkey - | tee alice_pub
-XbM3+KofB9VtSJ1banhC7amvk6zczPh/DsA+wdM/+yI=
+IBSDT0NBItGEtSD4hp5ipqSyt6oBpGfu8M6hI/9f3lQ=
 
 % soda genkey | tee bob | soda pubkey - | tee bob_pub
-ME1uoYtVZiN4hzBpLBLmzsqGUQ2xDxfiAD7XIswbRFM=
+WZtYZKzAXQEt4GsQ/YsfReQlIIDGka1gcKEkjL9z8W0=
 
 % soda genkey -h
 Usage: soda genkey [OPTIONS]
@@ -115,7 +115,7 @@ The first telegraph key was invented by Alfred Vail, an associate of Samuel Mors
 (c) Wikipedia
 
 % soda encrypt-public alice bob_pub message | tee encrypted | cut -c 1-80
-giG5z07qEtEe+i1lWhqWRGevVEkp2EK+qlAykja3eJfioNxmHat714q55K6DHa+c5y9p1FTnmowDfzGm
+Vd5KXewKLpcydvjEt+WcE4NGoptQavYqXnt2f5TPCP5pzBYnCi/MnXE2JgBUNV7urovhOgxaDZ2LPZDe
 
 % soda encrypt-public -h
 Usage: soda encrypt-public [OPTIONS] PRIVATE_KEY_FILE PUBLIC_KEY_FILE
@@ -221,27 +221,27 @@ That works as follows:
 % soda es shared message -t -v -c brotli > /dev/null
 Length: 216
 Groups: 0
-Overhead: -10%
+Overhead: -9%
 % soda es shared message -t -v -c zstd > /dev/null
 Length: 276
 Groups: 0
-Overhead: 15%
+Overhead: 16%
 % soda es shared message -t -v -c zlib > /dev/null
 Length: 280
 Groups: 0
-Overhead: 17%
+Overhead: 18%
 % soda es shared message -t -v -c bz2 > /dev/null
 Length: 336
 Groups: 0
-Overhead: 40%
+Overhead: 41%
 % soda es shared message -t -v -c lzma > /dev/null
-Length: 324
+Length: 320
 Groups: 0
-Overhead: 35%
+Overhead: 34%
 % soda es shared message -t -v -c raw > /dev/null
-Length: 376
+Length: 372
 Groups: 0
-Overhead: 57%
+Overhead: 56%
 ```
 
 
@@ -251,10 +251,10 @@ The rtty-soda supports various encodings:
 
 ```
 % soda encrypt-public alice bob_pub message --data-encoding base36 --group-len 5 --text
-AM8RW ZK2IY 4GM2A X7QXB DVM1B CKNJD P3O2V BMWSX D8FGN O12BO M3984 9O55V PLBUK
-AMS03 5QEMD N41EY 3BTR0 0RUD6 MS2W3 2Y934 OVZZF QSLBK EOBRD H7HA6 ZO3C7 VZEBM
-FU83G NOCXZ HWMD5 8IJEE QIQ5Z URLJP EXTL5 REK04 TIL1N TTUL7 CEOCN VQQZU 82HVR
-BM59V RDN97 J51C3 073E6 QCSQN 4TMF2 DDGXS SD0RX YFHPR 85OB0 NWO1D 4
+2I6MC BQI1J T1YQK FYCVU PRG2H MBUA0 LY3VH RZ2WX HC0Y4 E4DMQ 5WJ55 2AYMQ 13SQZ
+AQ8CO Z2FAI TYV7M DUNZA BHTBJ DOJ7O NFLZ5 QUSW4 F1C63 66S7E 4D7JB PJ97T 3NTUW
+9FHDZ 6XQIR M3BXJ MRER6 291NF LFT3K QAIO6 2INJO BZCWL TRIMU POZ1G 0BP13 X6EJ2
+50T36 4RUAL U6K2A ITWZZ 51JQD IIV9P 2LKT0 J7AOY 0ICS0 MLDEP ON6
 ```
 
 
@@ -325,9 +325,9 @@ encrypted or decrypted using the same parameters as the following command:
 - Google Authenticator keyer
   ```
   % soda genkey -e base32 | tee totp_key
-  BSMJGJZGRH2YMMFFRIGLBZNZPDWMGNZYJJIYYWZIYESV2THBXS5Q====
+  6C5UIKLUNIEERFQFA2EUYZS77AUDWSZYZ5SXUPPV4UJ7ZCRS4LKA====
   % soda google-auth totp_key
-  409 022 (expires in 1s)
+  919 561 (expires in 13s)
   ```
 
 
@@ -340,9 +340,9 @@ https://asciinema.org/a/1272454
 
 % source ~/.soda/museum.env
 % soda genkey | tee 173-закрытый | soda pubkey - | tee 173-публичный
-ЗОЩЧК НКФЧА ЙТАЮЙ ШКФИЖ КСГВК ГСЙЯК ЮЖЕЧФ БЙНЛО ЫЯСЮА НГСОП ИД
+ЖБКНЙ ЧДЦТР ПРБКН ЗВОЮЙ ЬЬЬЛВ ОВЯТН ОЯЖФМ ТЩЕФВ ДХЕОЛ ЙРПЩЕ ВН
 % soda genkey | tee 305-закрытый | soda pubkey - | tee 305-публичный
-ДФПХУ АШНЙТ ЬЧЙФК ЩЦЛЮТ ЦЗЭОВ ПАЭЩК ЬАБЭЖ СМЗЫЕ АВЕКО ЕФЙЧЩ Я
+ДЖУСО ЮНШКВ РЬМЛХ ЯЦФХИ АЬВЧМ ФКЛЦУ ГНЩУЭ СШЯТД ЕЧЙЫЕ ЬЮШЧЭ ШЯ
 
 % cat телеграмма
 Телетайп — стартстопный приёмно-передающий телеграфный аппарат с клавиатурой
@@ -353,17 +353,17 @@ https://asciinema.org/a/1272454
 (c) Wikipedia
 
 % soda e 173-закрытый 305-публичный телеграмма -v
-ЛВМИЯ ЧДАЩЧ РДДОХ БРДЙУ ЖЖЕСК НХНФЛ РХЧЯТ ЖЦТЙР РЧХМК ЗЭСГЮ ОВДИК
-ХИКЮБ РТЦЖМ ЕВЛМЙ ДМШЕИ БЛПАЬ ОЙЧЬВ ЖЩЙФЮ ТБЯЧЫ ЗШАЖР ЙРЕШМ ЩШСЮС
-ГЩЙДЬ ЯЦДВЧ ЖЗТЙЮ СХОГФ БЭЩСФ ЕНАЯП ККАСЛ ЧШАХЗ ИПЮСЦ ЬСЮОФ БТЙЦЗ
-ФЖЮЙУ ЮЭСЮЬ ОЗЛЭЛ ЩЬХЮЖ ЫНАСЬ ЗФЭЩЬ ППНЗЖ ЗЭФЛЕ ВТЖЦН ЛЭРЮБ ЧРЕЕИ
-ЦБШУЦ ШЗСУШ РЬЯИИ ЙЧШОЖ ШЕЫПЮ ЗЖНКЕ ЛКЩЫС РЗБОЮ ЖЦАКЦ ЯРЕФР СГЙКМ
-ЦЫГБЙ ШАВЯЛ ЭЗРНЭ ЕРЕФЭ БФЭФВ ТЛПВК ЖЛЗМЧ ЯЦЗЫЯ СЙОГИ ЕАЩЭУ КЮВХЭ
-ТМШЕМ ФИЧЧА ЛНБВУ ЬЗКИЬ ЦЛШРК КЙВЙГ БЧЯЙП ЫУКЗШ ЬЮВИЧ МНПАЯ ЬЛДЬК
-БЩТЙЗ ЭЩРХТ УЦЯЕЙ ГЗЧОЖ НЛВШК ЭРКЖБ ТОЧ
-Length: 418
+БТЮЭО ВЧРИЮ ИУКЕУ БЯХАШ ПХЕЕБ АГЮЦЩ МГКХШ ПЮЛУС ЗОЮКИ ДНХИП ЫВЯЩЛ
+ЖФЧБД МЖЗДП ЯВГЖЛ ПЙТЮТ ЛЯПЖЫ ДТШМА ПЯЦЫЖ МЬЫМВ ТКГЫС РНОЧЦ ЖДЛБЯ
+ВСЕСБ ВТИАЯ ЬАЧЖИ ЕКЦЮУ ТВМИБ ТАПСО ЗЯФВВ ДЛИРЖ ЙРСЖЦ ННВВВ ЕЕЭПМ
+ЛТДСЧ КНПЦЛ ЮЛЩЦГ ЬМЛЖИ КЭГЯФ ЙЯЯЫР УРФФМ ЛТЫАЫ РКЛЗВ ОЫЕЙВ ЦТУУД
+КФГВД ЙПТДС ЮСДХЧ ЧЖЭГР КЕФДЭ ЫЙЩМЛ ЕЕШСЫ ЩНЛТЗ ЛЫЦЛР ЛШФКК ДКНЭЮ
+ФЛФОК ЕПЬЭД АЬЮПШ АЗЭТЬ ИЮУЮЩ БГЛВВ ЮДАКВ РДМИЕ СМГЛГ ОВЗЭЕ ЗЖДЩС
+СЕЗКЙ ОФЙАБ УЖТЫХ ГВЛОЕ ЫЮЧЙР ТООБЛ ЗХЛМЛ МББЕФ ДЧПФМ ТЫЖТТ БРЦСЦ
+ЭЗЗЕЧ УФБИБ ЛОЖКЙ ЖКИДЖ ЮУКМЕ ХАЛЙЮ ХИДУ
+Length: 419
 Groups: 84
-Overhead: 38%
+Overhead: 39%
 ```
 
 

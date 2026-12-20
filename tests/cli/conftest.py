@@ -33,7 +33,7 @@ def password_file(password: str, tmp_path: Path) -> Path:
 @pytest.fixture
 def private_key_b64() -> str:
     """Return the private key derived from the password."""
-    return "9Iv8Q3WcDiHvLRCyHRKZZ1GwDq2JMfYpqtvUHoJknVM="
+    return "g5Jg5fhjnGBaM5wsQAFL1MVvmVVlyD5r1+eVVo/1KIU="
 
 
 @pytest.fixture
@@ -46,8 +46,8 @@ def private_key_b64_file(private_key_b64: str, tmp_path: Path) -> Path:
 def private_key_b64_protected_file(tmp_path: Path) -> Path:
     """Return the path to the private key file protected with the password."""
     key = (
-        "DPZgjOSDe9OhSxI+96KOyvbkgez3YhRk8d3QC2O3zRsJcul8Sy+paTJUzPwfDuRpWRti3sF"
-        "/xHYLpt6Mv1qt57kFRCy+ZVUG"
+        "iwjFQV+cDJwN40/s63s2GmVuxoFIsXPxFSJMl1ZR97LVaIgjpBBJpuE4OHG3K1m7jOK2"
+        "qCdxq8mu+fn/arEDEiXQ3RNPQmb1"
     )
 
     return write_text(tmp_path, "private_key_b64_protected", key)
@@ -56,7 +56,7 @@ def private_key_b64_protected_file(tmp_path: Path) -> Path:
 @pytest.fixture
 def public_key_b64() -> str:
     """Return the public key for the private key."""
-    return "V63KOllFKiBQYCRWFhxaBYGP/t/LDb+0yy3ZL+INrWc="
+    return "rKOodQw+scXGckhNIVeLna/EBYlPlEsm2cp/ZC/7A3g="
 
 
 @pytest.fixture
