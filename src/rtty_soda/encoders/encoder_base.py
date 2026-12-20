@@ -1,5 +1,5 @@
-import string
 import re
+import string
 from re import Pattern
 from typing import ClassVar
 
@@ -27,7 +27,9 @@ class EncoderBase:
             raise ValueError("Duplicate symbols in alphabet")
 
         cls.zero = cls.alphabet[0]
-        cls.valid_pattern = re.compile(f"[{re.escape(cls.alphabet)}]*")
+        cls.valid_pattern = re.compile(
+            f"({re.escape(cls.zero)}*)[{re.escape(cls.alphabet)}]*"
+        )
 
         if cls.base <= 36:
             gmp_alpha = string.digits + string.ascii_lowercase
@@ -53,30 +55,31 @@ class EncoderBase:
         if not data:
             return b""
 
-        count = len(data) - len(data.lstrip(b"\x00"))
         number = mpz.from_bytes(data, byteorder="big", signed=False)
+        byte_length = (number.bit_length() + 7) // 8
+        count = len(data) - byte_length
+        encoded = cls.zero * count
 
-        if number == 0:
-            return cls.zero.encode("utf-8") * count
+        if number:
+            encoded += cls.mpz_to_base(number)
 
-        encoded = cls.zero * count + cls.mpz_to_base(number)
         return encoded.encode("utf-8")
 
     @classmethod
     def decode_data(cls, data: bytes) -> bytes:
         data_str = data.decode("utf-8", errors="strict")
 
-        if cls.valid_pattern.fullmatch(data_str) is None:
+        match = cls.valid_pattern.fullmatch(data_str)
+        if match is None:
             raise ValueError("Invalid character")
 
-        stripped = data_str.lstrip(cls.zero)
-        count = len(data_str) - len(stripped)
+        count = match.end(1)
 
-        if stripped:
-            number = cls.base_to_mpz(stripped)
+        if count == len(data_str):
+            decoded = b""
+        else:
+            number = cls.base_to_mpz(data_str)
             byte_len = (number.bit_length() + 7) // 8
             decoded = number.to_bytes(byte_len, byteorder="big", signed=False)
-        else:
-            decoded = b""
 
         return b"\x00" * count + decoded

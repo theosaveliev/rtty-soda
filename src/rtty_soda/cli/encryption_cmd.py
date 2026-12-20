@@ -76,12 +76,13 @@ def encrypt_public_cmd(
 
     data = public.encrypt(private_key, public_key, packed.data)
 
+    plaintext_len = packed.plaintext_length
+    del packed
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(
-        data, dest, ENCODERS[data_encoding], fixed, verbose, packed.plaintext_length
-    )
+    write_encoded(data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len)
 
 
 @command()
@@ -122,12 +123,13 @@ def encrypt_secret_cmd(
 
     data = secret.encrypt(secret_key, packed.data)
 
+    plaintext_len = packed.plaintext_length
+    del packed
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(
-        data, dest, ENCODERS[data_encoding], fixed, verbose, packed.plaintext_length
-    )
+    write_encoded(data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len)
 
 
 @command()
@@ -163,12 +165,13 @@ def encrypt_password_cmd(
 
     data = secret.encrypt(secret_key, packed.data)
 
+    plaintext_len = packed.plaintext_length
+    del packed
+
     fixed = FixedFormatter(group_len, line_len) if group_len > 0 else None
     dest = CliWriter(output_file)
 
-    write_encoded(
-        data, dest, ENCODERS[data_encoding], fixed, verbose, packed.plaintext_length
-    )
+    write_encoded(data, dest, ENCODERS[data_encoding], fixed, verbose, plaintext_len)
 
 
 @command()
@@ -212,6 +215,7 @@ def decrypt_public_cmd(
 
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     message = codec.unpack(data)
+    del data
 
     dest = CliWriter(output_file)
 
@@ -254,6 +258,7 @@ def decrypt_secret_cmd(
 
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     message = codec.unpack(data)
+    del data
 
     dest = CliWriter(output_file)
 
@@ -291,6 +296,7 @@ def decrypt_password_cmd(
 
     codec = MessageCodec(text, ARCHIVERS[compression], UNARCHIVERS[compression])
     message = codec.unpack(data)
+    del data
 
     dest = CliWriter(output_file)
 
