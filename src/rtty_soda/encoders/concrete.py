@@ -3,13 +3,13 @@ import binascii
 import string
 from typing import ClassVar
 
-from .encoder_base import EncoderBase
-from .interfaces import Encoder
+from rtty_soda.encoders import encoder_base
+from rtty_soda.encoders import interfaces
 
 __all__ = ["ENCODERS"]
 
 
-class Base10Encoder(EncoderBase, Encoder):
+class Base10Encoder(encoder_base.EncoderBase, interfaces.Encoder):
     alphabet: ClassVar[str] = string.digits
     bytes_per_symbol: ClassVar[int] = 1
 
@@ -22,7 +22,7 @@ class Base10Encoder(EncoderBase, Encoder):
         return Base10Encoder.decode_data(data)
 
 
-class Base26Encoder(EncoderBase, Encoder):
+class Base26Encoder(encoder_base.EncoderBase, interfaces.Encoder):
     alphabet: ClassVar[str] = string.ascii_uppercase
     bytes_per_symbol: ClassVar[int] = 1
 
@@ -35,7 +35,7 @@ class Base26Encoder(EncoderBase, Encoder):
         return Base26Encoder.decode_data(data)
 
 
-class Base31Encoder(EncoderBase, Encoder):
+class Base31Encoder(encoder_base.EncoderBase, interfaces.Encoder):
     alphabet: ClassVar[str] = "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЬЫЭЮЯ"
     bytes_per_symbol: ClassVar[int] = 2
 
@@ -48,7 +48,7 @@ class Base31Encoder(EncoderBase, Encoder):
         return Base31Encoder.decode_data(data)
 
 
-class Base32Encoder(Encoder):
+class Base32Encoder(interfaces.Encoder):
     bytes_per_symbol: ClassVar[int] = 1
 
     @staticmethod
@@ -60,7 +60,7 @@ class Base32Encoder(Encoder):
         return base64.b32decode(data)
 
 
-class Base36Encoder(EncoderBase, Encoder):
+class Base36Encoder(encoder_base.EncoderBase, interfaces.Encoder):
     alphabet: ClassVar[str] = string.digits + string.ascii_uppercase
     bytes_per_symbol: ClassVar[int] = 1
 
@@ -73,7 +73,7 @@ class Base36Encoder(EncoderBase, Encoder):
         return Base36Encoder.decode_data(data)
 
 
-class Base64Encoder(Encoder):
+class Base64Encoder(interfaces.Encoder):
     bytes_per_symbol: ClassVar[int] = 1
 
     @staticmethod
@@ -85,7 +85,7 @@ class Base64Encoder(Encoder):
         return base64.b64decode(data)
 
 
-class Base85Encoder(Encoder):
+class Base85Encoder(interfaces.Encoder):
     bytes_per_symbol: ClassVar[int] = 1
 
     @staticmethod
@@ -99,7 +99,7 @@ class Base85Encoder(Encoder):
         )
 
 
-ENCODERS: dict[str, Encoder | None] = {
+ENCODERS: dict[str, interfaces.Encoder] = {
     "base10": Base10Encoder(),
     "base26": Base26Encoder(),
     "base31": Base31Encoder(),
@@ -107,5 +107,4 @@ ENCODERS: dict[str, Encoder | None] = {
     "base36": Base36Encoder(),
     "base64": Base64Encoder(),
     "base85": Base85Encoder(),
-    "binary": None,
 }

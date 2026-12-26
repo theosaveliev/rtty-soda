@@ -5,7 +5,8 @@ from click.testing import CliRunner
 
 from rtty_soda.archivers import ARCHIVERS
 from rtty_soda.cli.main import cli
-from rtty_soda.encoders import ENCODERS, scsu_encode
+from rtty_soda.encoders import ENCODERS
+from rtty_soda.encoders import scsu_encode
 
 if TYPE_CHECKING:
     from pathlib import Path

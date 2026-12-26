@@ -1,28 +1,28 @@
-from click import command, echo
+import click
 
-from rtty_soda.archivers import ARCHIVERS
-from rtty_soda.cryptography.kdf import KDF_PROFILES
-from rtty_soda.encoders import ENCODERS
+from rtty_soda import archivers
+from rtty_soda import encoders
+from rtty_soda.cryptography import kdf
 
 __all__ = ["compression_cmd", "encodings_cmd", "kdf_profiles_cmd"]
 
 
-@command()
+@click.command()
 def encodings_cmd() -> None:
     """List encodings."""
-    for name in ENCODERS:
-        echo(name)
+    for name in encoders.ENCODERS:
+        click.echo(name)
 
 
-@command()
+@click.command()
 def compression_cmd() -> None:
     """List compression libs."""
-    for name in ARCHIVERS:
-        echo(name)
+    for name in archivers.ARCHIVERS:
+        click.echo(name)
 
 
-@command()
+@click.command()
 def kdf_profiles_cmd() -> None:
     """List KDF profiles."""
-    for name in KDF_PROFILES:
-        echo(name)
+    for name in kdf.KDF_PROFILES:
+        click.echo(name)

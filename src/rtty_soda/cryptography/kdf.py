@@ -1,25 +1,19 @@
-from nacl.encoding import RawEncoder
-from nacl.hash import blake2b
-from nacl.public import PrivateKey
+from nacl import encoding
+from nacl import hash
+from nacl import public
 from nacl.pwhash import argon2id
-from nacl.pwhash.argon2id import (
-    MEMLIMIT_INTERACTIVE,
-    MEMLIMIT_MODERATE,
-    MEMLIMIT_SENSITIVE,
-    OPSLIMIT_INTERACTIVE,
-    OPSLIMIT_MODERATE,
-    OPSLIMIT_SENSITIVE,
-    SALTBYTES,
-)
 
 __all__ = ["KDF_PROFILES", "KdfProfile", "hash_salt", "kdf"]
 
 type KdfProfile = tuple[int, int]
 
 KDF_PROFILES: dict[str, KdfProfile] = {
-    "interactive": (OPSLIMIT_INTERACTIVE, MEMLIMIT_INTERACTIVE),
-    "moderate": (OPSLIMIT_MODERATE, MEMLIMIT_MODERATE),
-    "sensitive": (OPSLIMIT_SENSITIVE, MEMLIMIT_SENSITIVE),
+    "interactive": (
+        argon2id.OPSLIMIT_INTERACTIVE,
+        argon2id.MEMLIMIT_INTERACTIVE,
+    ),
+    "moderate": (argon2id.OPSLIMIT_MODERATE, argon2id.MEMLIMIT_MODERATE),
+    "sensitive": (argon2id.OPSLIMIT_SENSITIVE, argon2id.MEMLIMIT_SENSITIVE),
 }
 
 SALT_MOD = b"""And here I solemnly protest I have no intention to vilify or
@@ -33,17 +27,21 @@ impossible to guess at them with any degree of certainty;
 
 
 def hash_salt(salt: bytes) -> bytes:
-    return blake2b(data=salt, digest_size=SALTBYTES, encoder=RawEncoder)
+    return hash.blake2b(
+        data=salt,
+        digest_size=argon2id.SALTBYTES,
+        encoder=encoding.RawEncoder,
+    )
 
 
 def kdf(password: bytes, profile: KdfProfile) -> bytes:
     salt = hash_salt(password + SALT_MOD)
     ops, mem = profile
     return argon2id.kdf(
-        size=PrivateKey.SIZE,
+        size=public.PrivateKey.SIZE,
         password=password,
         salt=salt,
         opslimit=ops,
         memlimit=mem,
-        encoder=RawEncoder,
+        encoder=encoding.RawEncoder,
     )

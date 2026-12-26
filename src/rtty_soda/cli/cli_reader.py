@@ -1,17 +1,20 @@
-from typing import TYPE_CHECKING, BinaryIO, TextIO, cast
+from typing import TYPE_CHECKING
+from typing import BinaryIO
+from typing import TextIO
+from typing import cast
 
-from rtty_soda.interfaces import Reader
+from rtty_soda import interfaces
 
 if TYPE_CHECKING:
-    from pathlib import Path
+    import pathlib
 
 import click
 
 __all__ = ["CliReader"]
 
 
-class CliReader(Reader):
-    def __init__(self, source: Path) -> None:
+class CliReader(interfaces.Reader):
+    def __init__(self, source: pathlib.Path) -> None:
         self.source = source
 
     def read_str(self) -> str:

@@ -1,19 +1,19 @@
 from typing import TYPE_CHECKING
 
-from nacl.encoding import RawEncoder
-from nacl.secret import SecretBox
+from nacl import encoding
+from nacl import secret
 
 if TYPE_CHECKING:
-    from nacl.utils import EncryptedMessage
+    from nacl import utils
 
 __all__ = ["decrypt", "encrypt"]
 
 
-def encrypt(key: bytes, data: bytes) -> EncryptedMessage:
-    box = SecretBox(key=key, encoder=RawEncoder)
-    return box.encrypt(plaintext=data, encoder=RawEncoder)
+def encrypt(key: bytes, data: bytes) -> utils.EncryptedMessage:
+    box = secret.SecretBox(key, encoding.RawEncoder)
+    return box.encrypt(data, encoder=encoding.RawEncoder)
 
 
 def decrypt(key: bytes, data: bytes) -> bytes:
-    box = SecretBox(key=key, encoder=RawEncoder)
-    return box.decrypt(ciphertext=data, encoder=RawEncoder)
+    box = secret.SecretBox(key, encoding.RawEncoder)
+    return box.decrypt(data, encoder=encoding.RawEncoder)

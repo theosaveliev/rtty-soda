@@ -1,26 +1,23 @@
 import base64
 import hashlib
 
+import nacl.exceptions
+import nacl.public
 import pytest
-from nacl.exceptions import CryptoError
-from nacl.public import PrivateKey
-from nacl.pwhash.argon2id import SALTBYTES
+from nacl.pwhash import argon2id
 
-from rtty_soda.cryptography import public, secret
-from rtty_soda.cryptography.kdf import KDF_PROFILES, hash_salt, kdf
-from rtty_soda.cryptography.key_protection import (
-    KEY_PROTECTION_PROFILE,
-    protect,
-    unprotect,
-)
+from rtty_soda.cryptography import kdf
+from rtty_soda.cryptography import key_protection
+from rtty_soda.cryptography import public
+from rtty_soda.cryptography import secret
 
 MESSAGE = "\x00qwe йцу\xff".encode()
 
 
 def test_public() -> None:
-    sender = PrivateKey.generate()
-    recipient = PrivateKey.generate()
-    wrong_recipient = PrivateKey.generate()
+    sender = nacl.public.PrivateKey.generate()
+    recipient = nacl.public.PrivateKey.generate()
+    wrong_recipient = nacl.public.PrivateKey.generate()
 
     encrypted = public.encrypt(sender, recipient.public_key, MESSAGE)
     corrupted = encrypted[:-1] + bytes([encrypted[-1] ^ 1])
@@ -28,10 +25,10 @@ def test_public() -> None:
     assert encrypted != MESSAGE
     assert public.decrypt(recipient, sender.public_key, encrypted) == MESSAGE
 
-    with pytest.raises(CryptoError):
+    with pytest.raises(nacl.exceptions.CryptoError):
         public.decrypt(recipient, sender.public_key, corrupted)
 
-    with pytest.raises(CryptoError):
+    with pytest.raises(nacl.exceptions.CryptoError):
         public.decrypt(wrong_recipient, sender.public_key, encrypted)
 
 
@@ -45,18 +42,20 @@ def test_secret() -> None:
     assert encrypted != MESSAGE
     assert secret.decrypt(key, encrypted) == MESSAGE
 
-    with pytest.raises(CryptoError):
+    with pytest.raises(nacl.exceptions.CryptoError):
         secret.decrypt(key, corrupted)
 
-    with pytest.raises(CryptoError):
+    with pytest.raises(nacl.exceptions.CryptoError):
         secret.decrypt(wrong_key, encrypted)
 
 
 @pytest.mark.parametrize("password", [b"", b"password", "пароль".encode()])
 def test_hash_salt(password: bytes) -> None:
-    expected = hashlib.blake2b(password, digest_size=SALTBYTES).digest()
+    expected = hashlib.blake2b(
+        password, digest_size=argon2id.SALTBYTES
+    ).digest()
 
-    assert hash_salt(password) == expected
+    assert kdf.hash_salt(password) == expected
 
 
 @pytest.mark.slow
@@ -69,17 +68,19 @@ def test_hash_salt(password: bytes) -> None:
     ],
 )
 def test_kdf(password: bytes, expected: bytes) -> None:
-    result = kdf(password, KDF_PROFILES["interactive"])
+    result = kdf.kdf(password, kdf.KDF_PROFILES["interactive"])
 
     assert result == base64.b64decode(expected)
 
 
 @pytest.mark.slow
 def test_key_protection() -> None:
-    key = bytes(PrivateKey.generate())
+    key = bytes(nacl.public.PrivateKey.generate())
 
-    protected = protect(key, "qwe")
+    protected = key_protection.protect(key, "qwe")
 
     assert protected != key
-    assert unprotect(protected, "qwe") == key
-    assert KDF_PROFILES["sensitive"] == KEY_PROTECTION_PROFILE
+    assert key_protection.unprotect(protected, "qwe") == key
+    assert (
+        kdf.KDF_PROFILES["sensitive"] == key_protection.KEY_PROTECTION_PROFILE
+    )

@@ -1,144 +1,155 @@
 from typing import TYPE_CHECKING
 
-from click import STRING, option
+import click
 
-from .cli_types import CliTypes
+from rtty_soda.cli import cli_types
 
 if TYPE_CHECKING:
-    from click.decorators import FC
+    from click import decorators
 
-__all__ = ["CliOptions"]
+__all__ = [
+    "compression",
+    "data_encoding",
+    "group_len",
+    "kdf_profile",
+    "key_encoding",
+    "key_passphrase",
+    "line_len",
+    "output_file",
+    "short_kdf_profile",
+    "short_key_encoding",
+    "text",
+    "verbose",
+]
 
 
-class CliOptions:
-    @staticmethod
-    def compression(function: FC) -> FC:
-        return option(
-            "--compression",
-            "-c",
-            type=CliTypes.COMPRESSION,
-            default="brotli",
-            show_default=True,
-            metavar="COMPRESSION",
-            envvar="SODA_COMPRESSION",
-            help="See `soda compression`.",
-        )(function)
+def compression(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--compression",
+        "-c",
+        type=cli_types.COMPRESSION,
+        default="brotli",
+        show_default=True,
+        metavar="COMPRESSION",
+        envvar="SODA_COMPRESSION",
+        help="See `soda compression`.",
+    )(function)
 
-    @staticmethod
-    def data_encoding(function: FC) -> FC:
-        return option(
-            "--data-encoding",
-            "-e",
-            type=CliTypes.ENCODING,
-            default="base64",
-            show_default=True,
-            metavar="ENCODING",
-            envvar="SODA_DATA_ENCODING",
-            help="See `soda encodings`.",
-        )(function)
 
-    @staticmethod
-    def key_encoding(function: FC) -> FC:
-        return option(
-            "--key-encoding",
-            type=CliTypes.ENCODING,
-            default="base64",
-            show_default=True,
-            metavar="ENCODING",
-            envvar="SODA_KEY_ENCODING",
-            help="See `soda encodings`.",
-        )(function)
+def data_encoding(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--data-encoding",
+        "-e",
+        type=cli_types.ENCODING,
+        default="base64",
+        show_default=True,
+        metavar="ENCODING",
+        envvar="SODA_DATA_ENCODING",
+        help="See `soda encodings`.",
+    )(function)
 
-    @staticmethod
-    def short_key_encoding(function: FC) -> FC:
-        return option(
-            "--encoding",
-            "-e",
-            type=CliTypes.ENCODING,
-            default="base64",
-            show_default=True,
-            metavar="ENCODING",
-            envvar="SODA_KEY_ENCODING",
-            help="See `soda encodings`.",
-        )(function)
 
-    @staticmethod
-    def key_passphrase(function: FC) -> FC:
-        return option(
-            "--key-passphrase",
-            "-s",
-            type=STRING,
-            envvar="SODA_KEY_PASSPHRASE",
-            help="Private/secret key passphrase.",
-        )(function)
+def key_encoding(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--key-encoding",
+        type=cli_types.ENCODING,
+        default="base64",
+        show_default=True,
+        metavar="ENCODING",
+        envvar="SODA_KEY_ENCODING",
+        help="See `soda encodings`.",
+    )(function)
 
-    @staticmethod
-    def kdf_profile(function: FC) -> FC:
-        return option(
-            "--kdf-profile",
-            "-p",
-            type=CliTypes.KDF_PROFILE,
-            default="sensitive",
-            show_default=True,
-            metavar="PROFILE",
-            envvar="SODA_KDF_PROFILE",
-            help="See `soda kdf-profiles`.",
-        )(function)
 
-    @staticmethod
-    def short_kdf_profile(function: FC) -> FC:
-        return option(
-            "--profile",
-            "-p",
-            type=CliTypes.KDF_PROFILE,
-            default="sensitive",
-            show_default=True,
-            metavar="PROFILE",
-            envvar="SODA_KDF_PROFILE",
-            help="See `soda kdf-profiles`.",
-        )(function)
+def short_key_encoding(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--encoding",
+        "-e",
+        type=cli_types.ENCODING,
+        default="base64",
+        show_default=True,
+        metavar="ENCODING",
+        envvar="SODA_KEY_ENCODING",
+        help="See `soda encodings`.",
+    )(function)
 
-    @staticmethod
-    def verbose(function: FC) -> FC:
-        return option(
-            "--verbose",
-            "-v",
-            is_flag=True,
-            envvar="SODA_VERBOSE",
-            help="Show verbose output.",
-        )(function)
 
-    @staticmethod
-    def text(function: FC) -> FC:
-        return option(
-            "--text",
-            "-t",
-            is_flag=True,
-            envvar="SODA_TEXT",
-            help="Treat message as text (binary if not specified).",
-        )(function)
+def key_passphrase(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--key-passphrase",
+        "-s",
+        type=click.STRING,
+        envvar="SODA_KEY_PASSPHRASE",
+        help="Private/secret key passphrase.",
+    )(function)
 
-    @staticmethod
-    def group_len(function: FC) -> FC:
-        return option(
-            "--group-len",
-            "-g",
-            default=0,
-            show_default=True,
-            envvar="SODA_GROUP_LEN",
-        )(function)
 
-    @staticmethod
-    def line_len(function: FC) -> FC:
-        return option(
-            "--line-len", default=80, show_default=True, envvar="SODA_LINE_LEN"
-        )(function)
+def kdf_profile(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--kdf-profile",
+        "-p",
+        type=cli_types.KDF_PROFILE,
+        default="sensitive",
+        show_default=True,
+        metavar="PROFILE",
+        envvar="SODA_KDF_PROFILE",
+        help="See `soda kdf-profiles`.",
+    )(function)
 
-    @staticmethod
-    def output_file(function: FC) -> FC:
-        return option(
-            "--output-file",
-            "-o",
-            type=CliTypes.OUT_PATH,
-            help="Write output to file.",
-        )(function)
+
+def short_kdf_profile(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--profile",
+        "-p",
+        type=cli_types.KDF_PROFILE,
+        default="sensitive",
+        show_default=True,
+        metavar="PROFILE",
+        envvar="SODA_KDF_PROFILE",
+        help="See `soda kdf-profiles`.",
+    )(function)
+
+
+def verbose(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--verbose",
+        "-v",
+        is_flag=True,
+        envvar="SODA_VERBOSE",
+        help="Show verbose output.",
+    )(function)
+
+
+def text(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--text",
+        "-t",
+        is_flag=True,
+        envvar="SODA_TEXT",
+        help="Treat message as text (binary if not specified).",
+    )(function)
+
+
+def group_len(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--group-len",
+        "-g",
+        default=0,
+        show_default=True,
+        envvar="SODA_GROUP_LEN",
+    )(function)
+
+
+def line_len(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--line-len", default=80, show_default=True, envvar="SODA_LINE_LEN"
+    )(function)
+
+
+def output_file(function: decorators.FC) -> decorators.FC:
+    return click.option(
+        "--output-file",
+        "-o",
+        type=cli_types.OUT_PATH,
+        help="Write output to file.",
+    )(function)

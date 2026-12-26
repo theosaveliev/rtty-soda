@@ -1,18 +1,18 @@
-from pathlib import Path
+import pathlib
 
 import click
 
-from rtty_soda.interfaces import Writer
+from rtty_soda import interfaces
 
 __all__ = ["CliWriter"]
 
 
-class CliWriter(Writer):
-    def __init__(self, target: Path | None) -> None:
-        self.target = target if isinstance(target, Path) else "-"
+class CliWriter(interfaces.Writer):
+    def __init__(self, target: pathlib.Path | None) -> None:
+        self.target = target if isinstance(target, pathlib.Path) else "-"
         self.tty_cursor_fix = True
 
-        if isinstance(target, Path) and target.exists():
+        if isinstance(target, pathlib.Path) and target.exists():
             click.confirm(
                 f"Overwrite the output file? ({target})",
                 default=False,

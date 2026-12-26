@@ -1,9 +1,8 @@
 import re
 import string
-from re import Pattern
 from typing import ClassVar
 
-from gmpy2 import mpz
+import gmpy2
 
 __all__ = ["EncoderBase"]
 
@@ -16,7 +15,7 @@ class EncoderBase:
     alphabet: ClassVar[str]
     base: ClassVar[int]
     zero: ClassVar[str]
-    valid_pattern: ClassVar[Pattern[str]]
+    valid_pattern: ClassVar[re.Pattern[str]]
     to_gmp_table: ClassVar[dict[int, int]]
     from_gmp_table: ClassVar[dict[int, int]]
 
@@ -47,21 +46,21 @@ class EncoderBase:
         cls.from_gmp_table = str.maketrans(gmp_alpha, cls.alphabet)
 
     @classmethod
-    def mpz_to_base(cls, number: mpz) -> str:
+    def mpz_to_base(cls, number: gmpy2.mpz) -> str:
         native = number.digits(cls.base)
         return native.translate(cls.from_gmp_table)
 
     @classmethod
-    def base_to_mpz(cls, data: str) -> mpz:
+    def base_to_mpz(cls, data: str) -> gmpy2.mpz:
         native = data.translate(cls.to_gmp_table)
-        return mpz(native, cls.base)
+        return gmpy2.mpz(native, cls.base)
 
     @classmethod
     def encode_data(cls, data: bytes) -> bytes:
         if not data:
             return b""
 
-        number = mpz.from_bytes(data, byteorder="big", signed=False)
+        number = gmpy2.mpz.from_bytes(data, byteorder="big", signed=False)
         byte_length = (number.bit_length() + 7) // 8
         count = len(data) - byte_length
         encoded = cls.zero * count

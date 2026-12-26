@@ -1,22 +1,28 @@
 from typing import TYPE_CHECKING
 
-from nacl.encoding import RawEncoder
-from nacl.public import Box, PrivateKey, PublicKey
+from nacl import encoding
+from nacl import public
 
 if TYPE_CHECKING:
-    from nacl.utils import EncryptedMessage
+    from nacl import utils
 
 
 __all__ = ["decrypt", "encrypt"]
 
 
 def encrypt(
-    private: PrivateKey, public: PublicKey, data: bytes
-) -> EncryptedMessage:
-    box = Box(private_key=private, public_key=public)
-    return box.encrypt(plaintext=data, encoder=RawEncoder)
+    private_key: public.PrivateKey,
+    public_key: public.PublicKey,
+    plaintext: bytes,
+) -> utils.EncryptedMessage:
+    box = public.Box(private_key, public_key)
+    return box.encrypt(plaintext, encoder=encoding.RawEncoder)
 
 
-def decrypt(private: PrivateKey, public: PublicKey, data: bytes) -> bytes:
-    box = Box(private_key=private, public_key=public)
-    return box.decrypt(ciphertext=data, encoder=RawEncoder)
+def decrypt(
+    private_key: public.PrivateKey,
+    public_key: public.PublicKey,
+    ciphertext: bytes,
+) -> bytes:
+    box = public.Box(private_key, public_key)
+    return box.decrypt(ciphertext, encoder=encoding.RawEncoder)

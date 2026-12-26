@@ -39,6 +39,7 @@ cli = [
 [dependency-groups]
 dev = [
     "basedpyright>=1.40.2,<2.0.0",
+    "brotli-stubs>=1.2.1,<2.0.0",
     "gmpy2-stubs>=2.2.1.5,<3.0.0.0",
     "jinja2-cli[toml]>=1.0.1,<2.0.0",
     "jinja2-shell-extension>=2.1.1,<3.0.0",

@@ -1,44 +1,39 @@
-from pathlib import Path
-from typing import TYPE_CHECKING
+import pathlib
 
 import click
 
-from rtty_soda.archivers import ARCHIVERS
-from rtty_soda.cryptography.kdf import KDF_PROFILES
-from rtty_soda.encoders import ENCODERS
+from rtty_soda import archivers
+from rtty_soda import encoders
+from rtty_soda.cryptography import kdf
 
-if TYPE_CHECKING:
-    from click import ParamType
-
-__all__ = ["CliTypes"]
+__all__ = ["COMPRESSION", "ENCODING", "IN_PATH", "KDF_PROFILE", "OUT_PATH"]
 
 
-class CliTypes:
-    IN_PATH: ParamType[Path] = click.Path(
-        exists=True,
-        file_okay=True,
-        dir_okay=False,
-        readable=True,
-        allow_dash=True,
-        path_type=Path,
-    )
+IN_PATH: click.ParamType[pathlib.Path] = click.Path(
+    exists=True,
+    file_okay=True,
+    dir_okay=False,
+    readable=True,
+    allow_dash=True,
+    path_type=pathlib.Path,
+)
 
-    OUT_PATH: ParamType[Path] = click.Path(
-        file_okay=True,
-        dir_okay=False,
-        writable=True,
-        allow_dash=True,
-        path_type=Path,
-    )
+OUT_PATH: click.ParamType[pathlib.Path] = click.Path(
+    file_okay=True,
+    dir_okay=False,
+    writable=True,
+    allow_dash=True,
+    path_type=pathlib.Path,
+)
 
-    KDF_PROFILE: ParamType[str] = click.Choice(
-        KDF_PROFILES.keys(), case_sensitive=False
-    )
+KDF_PROFILE: click.ParamType[str] = click.Choice(
+    kdf.KDF_PROFILES, case_sensitive=True
+)
 
-    ENCODING: ParamType[str] = click.Choice(
-        ENCODERS.keys(), case_sensitive=False
-    )
+ENCODING: click.ParamType[str] = click.Choice(
+    encoders.ENCODERS, case_sensitive=True
+)
 
-    COMPRESSION: ParamType[str] = click.Choice(
-        ARCHIVERS.keys(), case_sensitive=False
-    )
+COMPRESSION: click.ParamType[str] = click.Choice(
+    (*archivers.ARCHIVERS, "raw"), case_sensitive=True
+)

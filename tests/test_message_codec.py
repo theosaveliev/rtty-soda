@@ -1,6 +1,7 @@
 import pytest
 
-from rtty_soda.archivers import ARCHIVERS, UNARCHIVERS
+from rtty_soda.archivers import ARCHIVERS
+from rtty_soda.archivers import UNARCHIVERS
 from rtty_soda.encoders import scsu_encode
 from rtty_soda.message_codec import MessageCodec
 

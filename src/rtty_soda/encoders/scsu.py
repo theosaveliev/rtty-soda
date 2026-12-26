@@ -1,14 +1,14 @@
-from scsu.codecs.decoder import SCSUIncrementalDecoder
-from scsu.codecs.encoder import SCSUIncrementalEncoder
+from scsu.codecs import decoder
+from scsu.codecs import encoder
 
 __all__ = ["scsu_decode", "scsu_encode"]
 
 
 def scsu_encode(data: str) -> bytes:
-    encoder = SCSUIncrementalEncoder(errors="strict")
-    return encoder.encode(s=data, final=True)
+    enc = encoder.SCSUIncrementalEncoder(errors="strict")
+    return enc.encode(s=data, final=True)
 
 
 def scsu_decode(data: bytes) -> str:
-    decoder = SCSUIncrementalDecoder(errors="strict")
-    return decoder.decode(s=data, final=True)
+    dec = decoder.SCSUIncrementalDecoder(errors="strict")
+    return dec.decode(s=data, final=True)

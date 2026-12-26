@@ -1,4 +1,5 @@
-from typing import ClassVar, Protocol
+from typing import ClassVar
+from typing import Protocol
 
 __all__ = ["Encoder", "PyNaClEncoder"]
 

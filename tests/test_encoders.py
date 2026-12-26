@@ -1,9 +1,9 @@
 import pytest
 
-from rtty_soda.encoders import ENCODERS
-from rtty_soda.encoders.encoder_base import EncoderBase
+from rtty_soda.encoders import concrete
+from rtty_soda.encoders import encoder_base
 
-TARGET = ENCODERS.keys() - {"binary"}
+TARGET = concrete.ENCODERS.keys() - {"binary"}
 
 ONE_HUNDRED = [
     ("base10", b"100"),
@@ -46,7 +46,7 @@ BYTES_PER_SYMBOL = [
 
 @pytest.mark.parametrize(("name", "expected"), ONE_HUNDRED)
 def test_known_value(name: str, expected: bytes) -> None:
-    encoder = ENCODERS[name]
+    encoder = concrete.ENCODERS[name]
     assert encoder is not None
 
     assert encoder.encode(b"\x64") == expected
@@ -56,7 +56,7 @@ def test_known_value(name: str, expected: bytes) -> None:
 @pytest.mark.parametrize("name", TARGET)
 @pytest.mark.parametrize("data", ROUND_TRIP)
 def test_round_trip(name: str, data: bytes) -> None:
-    encoder = ENCODERS[name]
+    encoder = concrete.ENCODERS[name]
     assert encoder is not None
 
     encoded = encoder.encode(data)
@@ -67,10 +67,10 @@ def test_round_trip(name: str, data: bytes) -> None:
 
 @pytest.mark.parametrize(("name", "expected"), BYTES_PER_SYMBOL)
 def test_bytes_per_symbol(name: str, expected: int) -> None:
-    encoder = ENCODERS[name]
+    encoder = concrete.ENCODERS[name]
     assert encoder is not None
 
-    if isinstance(encoder, EncoderBase):
+    if isinstance(encoder, encoder_base.EncoderBase):
         assert len(encoder.zero.encode("utf-8")) == expected
 
     assert encoder.bytes_per_symbol == expected
@@ -78,7 +78,7 @@ def test_bytes_per_symbol(name: str, expected: int) -> None:
 
 @pytest.mark.parametrize(("name", "invalid"), INVALID)
 def test_invalid(name: str, invalid: bytes) -> None:
-    encoder = ENCODERS[name]
+    encoder = concrete.ENCODERS[name]
     assert encoder is not None
 
     with pytest.raises(ValueError, match="Invalid character"):

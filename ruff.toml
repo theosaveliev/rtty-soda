@@ -1,4 +1,5 @@
 line-length = 80
+indent-width = 4
 target-version = "py315"
 
 [lint]
@@ -42,13 +43,7 @@ select = [
 ignore = [
     "COM812",
     "COM819",
-    "D100",
-    "D101",
-    "D102",
-    "D103",
-    "D104",
     "D105",
-    "D107",
 ]
 
 [lint.per-file-ignores]
@@ -69,6 +64,9 @@ ignore = [
 
 [lint.pydocstyle]
 convention = "google"
+
+[lint.isort]
+force-single-line = true
 
 [format]
 quote-style = "double"
